@@ -1,0 +1,8 @@
+﻿NOVA Launcher 1.0.0
+
+RU: NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.
+
+EN: NOVA Launcher is an independent launcher, not affiliated with Mojang Studios or Microsoft. Minecraft is a trademark of Mojang Synergies AB.
+
+NOVA Launcher installs for the current user only (no administrator rights) into %LOCALAPPDATA%\NOVA-Launcher.
+CustomSkinLoader is downloaded from Modrinth on demand (GPL-3.0, (c) xfl03 and contributors).

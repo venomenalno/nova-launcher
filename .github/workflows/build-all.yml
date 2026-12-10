@@ -1,0 +1,187 @@
+name: Build all platforms
+
+# Single pipeline that builds Windows, Linux and macOS simultaneously and
+# attaches every artifact to the published GitHub release.
+on:
+  release:
+    types: [published]
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release tag / version to build (e.g. v1.0.0)"
+        required: false
+        default: ""
+
+env:
+  PYTHON_VERSION: "3.11"
+  APP_NAME: "NOVA-Launcher"
+
+jobs:
+  build:
+    name: Build (${{ matrix.os_name }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os_name: windows
+            runner: windows-latest
+          - os_name: linux
+            runner: ubuntu-latest
+          - os_name: macos
+            runner: macos-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Resolve version
+        shell: bash
+        run: |
+          RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
+          RAW="${RAW:-${GITHUB_REF_NAME}}"
+          RAW="${RAW#v}"
+          [ -z "$RAW" ] && RAW="1.0.0"
+          echo "VERSION=$RAW" >> "$GITHUB_ENV"
+          echo "Building version $RAW"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      # ---------------------------------------------------------- Windows
+      - name: Install Windows toolchain
+        if: matrix.os_name == 'windows'
+        shell: pwsh
+        run: |
+          choco install innosetup --yes --no-progress
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install pythonnet clr_loader
+
+      - name: Build Windows (PyInstaller + Inno Setup)
+        if: matrix.os_name == 'windows'
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = "Stop"
+          $add = @(
+            "--add-data", "assets;assets",
+            "--add-data", "web;web",
+            "--add-data", "supabase_schema.sql;.",
+            "--add-data", "supabase_skins.sql;.",
+            "--add-data", "supabase_chat.sql;."
+          )
+          if (Test-Path "tools\yggdrasil_key.pem") { $add += @("--add-data", "tools\yggdrasil_key.pem;tools") }
+          if (Test-Path "tools\authlib-injector.jar") { $add += @("--add-data", "tools\authlib-injector.jar;tools") }
+          python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx `
+            --name "$env:APP_NAME" `
+            --icon "assets\icon.ico" `
+            @add `
+            --collect-all customtkinter `
+            --collect-all minecraft_launcher_lib `
+            --collect-all requests `
+            --collect-all webview `
+            --collect-all pythonnet `
+            --collect-all clr_loader `
+            --hidden-import nova_bootstrap `
+            --hidden-import launcher.hooks `
+            --hidden-import launcher.net_patch `
+            --hidden-import launcher.first_run `
+            --hidden-import launcher.csl `
+            --hidden-import launcher.skins_extra `
+            --hidden-import webview.platforms.winforms `
+            --hidden-import webview.platforms.edgechromium `
+            --distpath dist --workpath build --specpath build main.py
+          if ($LASTEXITCODE -ne 0) { throw "PyInstaller failed" }
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "$env:ProgramFiles\Inno Setup 6\ISCC.exe" }
+          & $iscc "/DMyAppVersion=$env:VERSION" installer.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+
+      # ---------------------------------------------------------- Linux
+      - name: Build Linux
+        if: matrix.os_name == 'linux'
+        shell: bash
+        run: |
+          chmod +x build_linux.sh
+          ./build_linux.sh
+
+      # ---------------------------------------------------------- macOS
+      - name: Build macOS
+        if: matrix.os_name == 'macos'
+        shell: bash
+        run: |
+          chmod +x build_macos.sh
+          ./build_macos.sh
+
+      # ---------------------------------------------------------- upload
+      - name: Upload Windows artifact
+        if: matrix.os_name == 'windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Launcher-Setup-win
+          path: dist/NOVA-Launcher-Setup.exe
+          if-no-files-found: error
+
+      - name: Upload Linux artifact
+        if: matrix.os_name == 'linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Launcher-linux
+          path: NOVA-Launcher-linux-x64.tar.gz
+          if-no-files-found: error
+
+      - name: Upload macOS artifacts
+        if: matrix.os_name == 'macos'
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVA-Launcher-macos
+          path: |
+            NOVA-Launcher-macos.zip
+            NOVA-Launcher-macos.dmg
+          if-no-files-found: warn
+
+  release:
+    name: Attach to release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Resolve version
+        shell: bash
+        run: |
+          RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
+          RAW="${RAW:-${GITHUB_REF_NAME}}"
+          [ -z "$RAW" ] && RAW="v1.0.0"
+          case "$RAW" in v*) ;; *) RAW="v$RAW" ;; esac
+          echo "TAG=$RAW" >> "$GITHUB_ENV"
+
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: prepared
+          merge-multiple: true
+
+      - name: Ensure release exists
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if ! gh release view "$TAG" >/dev/null 2>&1; then
+            gh release create "$TAG" --title "NOVA Launcher $TAG" --generate-notes
+          fi
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          shopt -s nullglob
+          files=(prepared/*)
+          if [ ${#files[@]} -eq 0 ]; then
+            echo "No artifacts found to upload" >&2
+            exit 1
+          fi
+          gh release upload "$TAG" "${files[@]}" --clobber
+          echo "Uploaded: ${files[*]}"

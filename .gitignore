@@ -1,0 +1,38 @@
+# Python / venv
+.venv/
+__pycache__/
+*.pyc
+
+# Build outputs
+build/
+dist/
+*.spec
+
+# Runtime data (never commit personal state)
+config.json
+config.json.*
+launcher.log
+launcher.log.*
+bootstrap.log
+logs/
+temp/
+versions_cache.json
+skins_local.json
+skins_cache/
+.minecraft/
+launcher/.zwork/
+
+# OS noise
+Thumbs.db
+.DS_Store
+
+# Private / auto-generated local keys (ssh-keygen recreates pinggy key on demand)
+tools/pinggy_ed25519
+
+# Runtime caches and scratch
+optifine_versions.json
+launcher.lock
+project_dump.txt
+shots/
+vibe_images/
+*.log

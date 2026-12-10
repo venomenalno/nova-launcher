@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NOVA Launcher — Minecraft</title>
+    <link rel="stylesheet" href="styles.css">
+    <script>
+        // Cache-busting: the WebView profile is persistent, so a rebuilt
+        // bundle must never be served from cache after an update.
+        document.write('<link rel="stylesheet" href="styles.css?v=' + Date.now() + '">');
+        document.write('<script src="vendor/skinview3d.bundle.js?v=' + Date.now() + '"><\/script>');
+        document.write('<script src="i18n.js?v=' + Date.now() + '"><\/script>');
+        document.write('<script src="app.js?v=' + Date.now() + '"><\/script>');
+        document.write('<script src="nova_ext.js?v=' + Date.now() + '"><\/script>');
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div id="app" class="app">
+        <!-- Sidebar -->
+        <aside id="sidebar" class="sidebar" data-collapsed="false">
+            <div class="liquid-cutout" aria-hidden="true">
+                <span class="lc-blob lc-a"></span>
+                <span class="lc-blob lc-b"></span>
+                <span class="lc-blob lc-c"></span>
+            </div>
+            <div class="sidebar-inner">
+                <div class="glass-bubble bubble-brand">
+                    <img class="logo" src="assets/logo.png" alt="" aria-hidden="true" draggable="false">
+                    <div class="brand-text">
+                        <span class="brand-title">NOVA</span>
+                        <span class="brand-subtitle">MINECRAFT LAUNCHER</span>
+                    </div>
+                    <button id="sidebar-toggle" class="sidebar-toggle" type="button" aria-label="Свернуть боковую панель" aria-expanded="true" title="Свернуть">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="16" rx="4"></rect>
+                            <path d="M9 4v16"></path>
+                        </svg>
+                    </button>
+                </div>
+
+                <div class="glass-bubble bubble-nav">
+                    <span class="nav-section-title">НАВИГАЦИЯ</span>
+                    <span class="nav-bubble" id="nav-bubble" aria-hidden="true"></span>
+                    <ul class="nav-list" role="list">
+                        <li class="nav-indicator-host" aria-hidden="true"><span class="nav-indicator" id="nav-indicator"></span></li>
+                        <li><button class="nav-btn" data-page="home" data-label="Главная" role="tab" aria-selected="true"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="nav-label">Главная</span></button></li>
+                        <li><button class="nav-btn" data-page="friends" data-label="Друзья" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span class="nav-label">Друзья</span></button></li>
+                        <li><button class="nav-btn" data-page="chat" data-label="Чат" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span class="nav-label">Чат</span><span class="nav-badge" id="chat-badge" hidden></span></button></li>
+                        <li><button class="nav-btn" data-page="skins" data-label="Скины" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 22 9 16 15"></polyline><path d="M7 17l-5 5 1.5 1.5 7.5-7.5 6 6-1.5 1.5L7 17z"></path></svg></span><span class="nav-label">Скины</span></button></li>
+                        <li><button class="nav-btn" data-page="mods" data-label="Моды" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span><span class="nav-label">Моды</span></button></li>
+                        <li><button class="nav-btn" data-page="versions" data-label="Версии" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"></rect><path d="M8 21h8"></path><path d="M12 17v4"></path></svg></span><span class="nav-label">Версии</span></button></li>
+                        <li><button class="nav-btn" data-page="settings" data-label="Настройки" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg></span><span class="nav-label">Настройки</span></button></li>
+                    </ul>
+                </div>
+
+                <div class="glass-bubble bubble-friends">
+                    <div class="sf-title">Друзья в сети</div>
+                    <div class="sf-list" id="sidebar-friends"></div>
+                </div>
+
+                <div class="glass-bubble bubble-profile" id="profile-bubble" title="Сменить ник">
+                    <div class="account-avatar" id="sidebar-avatar" aria-hidden="true"></div>
+                    <div class="account-info">
+                        <div class="account-name" id="sidebar-name">Player</div>
+                        <div class="account-mode" id="sidebar-mode">Оффлайн-аккаунт</div>
+                    </div>
+                </div>
+
+                <div class="sidebar-version" id="sidebar-version">Сборка: —</div>
+
+                <div class="sidebar-footer">
+                    <span id="app-version">v1.0.0 · портативный режим</span>
+                </div>
+            </div>
+                </aside>
+
+        <!-- Main Content -->
+        <main id="main-content" class="main-content" role="main">
+            <!-- Page: Home -->
+            <section id="page-home" class="page active" data-page="home" role="tabpanel" aria-labelledby="home-tab">
+                <div class="home-wallpaper" id="home-wallpaper" aria-hidden="true"></div>
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <div class="greeting" id="greeting">ПРИВЕТ, PLAYER</div>
+                            <h1 class="page-title">Главная</h1>
+                            <p class="page-subtitle">Выберите сборку и запустите игру — установка и Java подтянутся сами.</p>
+                        </div>
+                        <div class="header-right" id="header-right">
+                            <div class="search-wrap">
+                                <input type="text" class="form-input" id="build-search" placeholder="Поиск сборок…" maxlength="80">
+                            </div>
+                            <div class="profile-menu-wrap">
+                                <div class="profile-chip" id="profile-chip" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Профиль">
+                                    <div class="chip-avatar" id="chip-avatar"></div>
+                                    <div class="chip-nick" id="chip-nick">Player</div>
+                                </div>
+                                <div class="profile-menu" id="profile-menu" hidden>
+                                    <div class="profile-menu-head">
+                                        <span>Текущий профиль</span>
+                                        <strong id="profile-menu-name">Player</strong>
+                                    </div>
+                                    <button class="profile-menu-item" id="btn-profile-nickname" type="button">Сменить ник</button>
+                                    <div class="profile-menu-label">Сохранённые аккаунты</div>
+                                    <div class="profile-nickname-list" id="profile-nickname-list"></div>
+                                    <button class="profile-menu-item" id="btn-profile-skins" type="button">Перейти в «Скины»</button>
+                                    <div class="profile-menu-label">Аккаунт</div>
+                                    <button class="profile-menu-item" id="btn-profile-login" type="button">Войти в аккаунт</button>
+                                    <button class="profile-menu-item" id="btn-profile-create" type="button">Добавить аккаунт</button>
+                                    <button class="profile-menu-item" id="btn-profile-link" type="button">
+                                        <span>Привязать аккаунт</span>
+                                        <span class="profile-menu-hint" id="profile-link-state">Не привязан</span>
+                                    </button>
+                                    <div class="profile-menu-sep"></div>
+                                    <button class="profile-menu-item danger" id="btn-profile-delete" type="button">
+                                        <span>Удалить аккаунт</span>
+                                        <span class="profile-menu-hint" id="profile-delete-hint">текущий</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-lg" id="btn-create-build" type="button">+ Создать сборку</button>
+                            <div class="home-stats">
+                                <div class="stat"><span class="stat-value" id="stat-total-builds">0</span><span class="stat-label">Всего сборок</span></div>
+                                <div class="stat"><span class="stat-value" id="stat-total-playtime">0 ч</span><span class="stat-label">Общее время в игре</span></div>
+                            </div>
+                            <div class="disk-chip-wrap">
+                                <button class="disk-chip" id="disk-chip" type="button" title="Выбрать диск для данных">C: · … свободно ▾</button>
+                                <div class="disk-popover" id="disk-popover" hidden></div>
+                            </div>
+                        </div>
+                    </header>
+
+                    <div class="command-center-layout" data-density="sparse">
+                        <aside class="build-zone build-zone-left" aria-label="Сборки слева">
+                            <div class="builds-grid zone-grid" id="builds-zone-left"></div>
+                        </aside>
+
+                        <div class="command-center">
+                            <div class="glass-bubble hero-bubble">
+                                <div class="hero-info">
+                                    <div class="hero-banner" id="hero-banner">
+                                        <span class="hero-banner-eyebrow">Обои · сборка</span>
+                                        <div class="hero-banner-name" id="hero-banner-name"></div>
+                                        <div class="hero-banner-version" id="hero-banner-version"></div>
+                                    </div>
+                                    <div class="hero-chips">
+                                        <span class="chip" id="loader-chip">VANILLA</span>
+                                        <span class="chip" id="installed-chip">ПРОВЕРКА…</span>
+                                    </div>
+                                    <div class="hero-version-row">
+                                        <span class="version-label-title">ТЕКУЩАЯ СБОРКА</span>
+                                    </div>
+                                    <div class="hero-version-line">
+                                        <img class="hero-head" id="hero-head" src="vendor/steve_head.png" alt="">
+                                        <h2 class="version-label" id="version-label">Загрузка версий…</h2>
+                                        <p class="compact-version-core" id="compact-version-core"></p>
+                                    </div>
+                                    <p class="version-sub" id="version-sub">Лаунчер получает список версий Minecraft</p>
+                                    <div class="hero-meta">
+                                        <span class="meta-item" id="meta-ram">RAM · 4 ГБ</span>
+                                        <span class="meta-sep">·</span>
+                                        <span class="meta-item" id="meta-java">JAVA · АВТО</span>
+                                        <span class="meta-sep">·</span>
+                                        <span class="meta-item" id="meta-disk">D:</span>
+                                    </div>
+                                    <div class="hero-actions">
+                                        <div class="nick-row">
+                                            <label class="nick-capsule-label" for="hero-nickname">Ник</label>
+                                            <input type="text" class="form-input" id="hero-nickname" maxlength="16" placeholder="3–16 символов" autocomplete="off" spellcheck="false">
+                                            <button class="btn btn-primary" id="btn-hero-nickname" type="button">Сохранить</button>
+                                        </div>
+                                        <button class="btn btn-secondary btn-create-compact" id="btn-create-build-compact" type="button">+ Создать сборку</button>
+                                        <button class="btn btn-secondary" id="btn-change-version">Сменить версию</button>
+                                    </div>
+                                </div>
+                                <div class="compact-status" id="compact-status">
+                                    <span class="compact-status-label" id="compact-status-label">Готов к запуску</span>
+                                    <span class="compact-status-percent" id="compact-status-percent"></span>
+                                    <span class="compact-status-bar"><span class="compact-status-fill" id="compact-status-fill"></span></span>
+                                </div>
+                                <div class="hero-play">
+                                    <button class="play-button" id="play-button" aria-label="Играть">
+                                        <span class="play-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+                                        <span class="play-ring"></span>
+                                    </button>
+                                    <p class="play-hint" id="play-hint">Всё готово к запуску</p>
+                                </div>
+                            </div>
+
+                            <div class="glass-bubble status-bubble">
+                                <div class="status-dot" id="status-dot"></div>
+                                <div class="status-text">
+                                    <div class="status-title" id="status-title">Готов к запуску</div>
+                                    <div class="status-detail" id="status-detail">Выберите версию и нажмите «Играть».</div>
+                                </div>
+                                <div class="status-percent" id="status-percent"></div>
+                                <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                                <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>Отменить загрузку</button>
+                            </div>
+
+                            <div class="command-actions">
+                                <div class="glass-bubble server-bubble">
+                                    <h3 class="bubble-title">Сервер и друзья</h3>
+                                    <div class="server-line" id="home-server-status">Сервер не запущен</div>
+                                    <div class="friends-line" id="home-friends-line">Друзья в сети: 0</div>
+                                    <button class="btn btn-secondary btn-sm bubble-btn" data-action="open-settings-quick" data-page-link="friends">Открыть</button>
+                                </div>
+
+                                <div class="glass-bubble popular-bubble">
+                                    <h3 class="bubble-title">Популярные сборки</h3>
+                                    <div class="popular-builds-list" id="home-popular-builds"><div class="bubble-empty">Загрузка сборок…</div></div>
+                                    <button class="btn btn-secondary btn-sm bubble-btn" id="btn-popular-builds">Все сборки</button>
+                                </div>
+
+                                <div class="glass-bubble quick-bubble">
+                                    <h3 class="bubble-title">Быстрые параметры</h3>
+                                    <div class="param-rows">
+                                        <div class="param-row"><span>ОЗУ</span><span class="param-value" id="home-ram">4 ГБ</span></div>
+                                        <div class="param-row"><span>Моды</span><span class="param-value" id="home-mods">—</span></div>
+                                        <div class="param-row"><span>Java</span><span class="param-value" id="home-java">авто</span></div>
+                                    </div>
+                                    <div class="quick-grid">
+                                        <button class="btn btn-secondary" data-action="open-build-dir">Папка сборки</button>
+                                        <button class="btn btn-secondary" data-action="open-mods-dir">Папка модов</button>
+                                        <button class="btn btn-secondary" data-action="change-skin">Сменить скин</button>
+                                        <button class="btn btn-secondary" data-action="open-settings">Настройки</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="build-card create" id="build-create-card" type="button" title="Создать сборку">
+                                <span class="build-info"><span class="build-plus">+</span><span class="build-name">Создать сборку</span></span>
+                            </button>
+                        </div>
+
+                        <aside class="build-zone build-zone-right" aria-label="Сборки справа">
+                            <div class="builds-grid zone-grid" id="builds-zone-right"></div>
+                        </aside>
+
+                        <aside class="build-zone build-zone-bottom" aria-label="Остальные сборки">
+                            <div class="builds-grid bottom-grid" id="builds-zone-bottom"></div>
+                        </aside>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Friends -->
+            <section id="page-friends" class="page" data-page="friends" role="tabpanel" aria-labelledby="friends-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Друзья и сервер</h1>
+                            <p class="page-subtitle">Заявки, статусы друзей и Minecraft-сервер без настройки роутера — Playit.gg, Pinggy или Radmin VPN.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-refresh-friends">Обновить</button>
+                    </header>
+
+                    <div class="friends-notice" id="friends-notice"></div>
+
+                    <!-- Setup Frame -->
+                    <div class="setup-frame" id="setup-frame">
+                        <div class="card">
+                            <h2 class="card-title-large">Подключение к Supabase</h2>
+                            <p class="card-desc">Один бесплатный проект Supabase синхронизирует друзей у всех пользователей лаунчера.</p>
+                            <div class="card card-alt setup-steps">
+                                <p>1. Создайте проект на supabase.com (Free).<br>2. Откройте SQL Editor и выполните supabase_schema.sql.<br>3. Project Settings → API → скопируйте Project URL и anon public key.</p>
+                                <button class="btn btn-outline" id="btn-open-sql">Открыть SQL-файл</button>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Project URL</label>
+                                <input type="text" class="form-input" id="setup-url" placeholder="https://xxxxx.supabase.co">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">anon public key</label>
+                                <input type="password" class="form-input" id="setup-key" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9…">
+                            </div>
+                            <p class="form-status" id="setup-status"></p>
+                            <div class="form-actions">
+                                <button class="btn btn-primary" id="btn-setup-save">Сохранить и подключиться</button>
+                                <button class="btn btn-outline" id="btn-setup-cancel">Отмена</button>
+                            </div>
+                            <div class="identity-code-row">
+                                <span class="form-label">Ваш код друга:</span>
+                                <code class="friend-code" id="setup-code">—</code>
+                                <button class="btn btn-outline btn-sm" id="btn-setup-copy">Копировать</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Main Frame -->
+                    <div class="main-frame" id="main-frame" style="display: none;">
+                        <div class="friends-grid">
+                            <div class="friends-left">
+                                <!-- Identity -->
+                                <div class="card">
+                                    <h3 class="card-title">Ваш профиль</h3>
+                                    <p class="card-subtitle">Друзья видят этот ник и статус в сети.</p>
+                                    <div class="identity-row">
+                                        <div class="identity-name" id="identity-name">Player</div>
+                                        <span class="chip chip-success" id="identity-status">В СЕТИ</span>
+                                    </div>
+                                    <div class="identity-code-row">
+                                        <span class="form-label">Код друга</span>
+                                        <code class="friend-code" id="identity-code">—</code>
+                                        <button class="btn btn-outline btn-sm" id="btn-identity-copy">Копировать</button>
+                                    </div>
+                                    <button class="btn btn-outline btn-sm" id="btn-supabase-settings">Настройки Supabase</button>
+                                    <div class="security-panel" id="security-panel">
+                                        <div class="security-head">
+                                            <span class="security-title">Аккаунт NOVA</span>
+                                            <span class="security-badge" id="security-badge">Не привязан</span>
+                                        </div>
+                                        <p class="security-hint">«Войти в аккаунт» вернёт ник, скин, тему, друзей и чаты на новом ПК. «Привязать» защитит текущий профиль через Google, e-mail или резервный ключ.</p>
+                                        <div class="security-actions">
+                                            <button class="btn btn-primary btn-sm" id="btn-security-login" type="button">Войти в аккаунт</button>
+                                            <button class="btn btn-outline btn-sm" id="btn-security-create" type="button">Добавить аккаунт</button>
+                                            <button class="btn btn-outline btn-sm" id="btn-security-link" type="button">Привязать аккаунт</button>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Add Friend -->
+                                <div class="card">
+                                    <h3 class="card-title">Добавить друга</h3>
+                                    <p class="card-subtitle">Введите ник или код вида ABCD-EFGH.</p>
+                                    <div class="input-group">
+                                        <input type="text" class="form-input" id="search-entry" placeholder="Ник друга или код">
+                                        <button class="btn btn-primary" id="btn-search-friend">Найти</button>
+                                    </div>
+                                    <p class="form-status" id="search-status"></p>
+                                    <div id="search-results"></div>
+                                </div>
+
+                                <!-- Requests -->
+                                <div class="card">
+                                    <h3 class="card-title" id="requests-title">Заявки в друзья</h3>
+                                    <div id="requests-frame"></div>
+                                </div>
+
+                                <!-- Friends List -->
+                                <div class="card">
+                                    <h3 class="card-title" id="friends-title">Друзья</h3>
+                                    <p class="card-subtitle">Статус обновляется каждые несколько секунд.</p>
+                                    <div id="friends-frame"></div>
+                                </div>
+                            </div>
+
+                            <div class="friends-right">
+                                <!-- Server -->
+                                <div class="card">
+                                    <h3 class="card-title">Сервер для друзей</h3>
+                                    <p class="card-subtitle">Vanilla / Fabric / Forge. Playit.gg даёт адрес без настройки роутера, Radmin VPN — пинг 1–5 мс.</p>
+                                    <div class="server-status" id="server-status">Сервер не запущен</div>
+                                    <p class="server-detail" id="server-detail">Выберите ядро, версию и подтвердите EULA.</p>
+
+                                    <div class="form-group">
+                                        <label class="form-label">Ядро сервера</label>
+                                        <select class="form-select" id="server-core"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Версия Minecraft</label>
+                                        <select class="form-select" id="server-version"></select>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="form-row">
+                                            <label class="form-label">RAM для сервера</label>
+                                            <span class="system-value" id="server-ram-label">2 ГБ</span>
+                                        </div>
+                                        <input type="range" class="slider" id="server-ram-slider" min="1024" max="16384" step="512" value="2048">
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="form-row">
+                                            <label class="form-label">Дистанция прорисовки</label>
+                                            <span class="system-value" id="server-view-label">7 чанков</span>
+                                        </div>
+                                        <input type="range" class="slider" id="server-view-slider" min="5" max="12" step="1" value="7">
+                                    </div>
+                                    <div class="form-group">
+                                        <label class="form-label">Способ подключения друзей</label>
+                                        <div class="tunnel-picker" id="server-tunnel-mode" role="radiogroup">
+                                            <button type="button" class="tunnel-option" data-tunnel="auto">
+                                                <strong>Playit.gg · рекомендуется</strong>
+                                                <span>Низкий пинг, друзьям ничего ставить не нужно</span>
+                                            </button>
+                                            <button type="button" class="tunnel-option" data-tunnel="pinggy">
+                                                <strong>Pinggy (EU)</strong>
+                                                <span>Запасной туннель через европейский узел</span>
+                                            </button>
+                                            <button type="button" class="tunnel-option" data-tunnel="lan">
+                                                <strong>Radmin VPN / LAN</strong>
+                                                <span>Пинг 1–5 мс без посредников</span>
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <label class="checkbox-group">
+                                        <input type="checkbox" id="server-eula">
+                                        <span class="checkbox-custom"></span>
+                                        <span>Принимаю EULA Minecraft</span>
+                                    </label>
+                                    <button class="btn btn-primary btn-lg" id="btn-server-action">Создать сервер</button>
+                                    <button class="btn btn-outline btn-lg" id="btn-server-tunnel" type="button" style="display: none;">Перезапустить туннель</button>
+
+                                    <div class="address-box" id="address-box" style="display: none;">
+                                        <div class="form-label form-label-sm" id="public-address-label">Публичный адрес</div>
+                                        <code class="public-address" id="public-address">—</code>
+                                        <button class="btn btn-outline btn-sm" id="btn-copy-address">Копировать</button>
+                                    </div>
+                                    <div class="address-box" id="playit-claim-box" style="display: none;">
+                                        <div class="form-label form-label-sm">Подтверждение Playit.gg</div>
+                                        <button class="btn btn-outline btn-sm" id="btn-playit-claim">Открыть ссылку подтверждения</button>
+                                    </div>
+                                    <div class="address-box" id="lan-box" style="display: none;">
+                                        <div class="form-label form-label-sm">Radmin VPN / локальная сеть</div>
+                                        <code class="public-address" id="lan-address">—</code>
+                                        <button class="btn btn-outline btn-sm" id="btn-copy-lan">Копировать</button>
+                                    </div>
+                                    <div class="local-address" id="local-address">Локально: —</div>
+                                    <div class="folder-buttons">
+                                        <button class="btn btn-primary btn-sm" data-action="open-server-folder">Папка сервера</button>
+                                        <button class="btn btn-primary btn-sm" data-action="open-server-mods">Папка модов сервера</button>
+                                    </div>
+                                    <pre class="server-log" id="server-log"></pre>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Skins -->
+            <section id="page-skins" class="page" data-page="skins" role="tabpanel" aria-labelledby="skins-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Скины</h1>
+                            <p class="page-subtitle" id="skins-subtitle">Каталог скинов с категориями, избранным и обзором 360°. Применённый скин видят друзья в игре.</p>
+                        </div>
+                    </header>
+
+                    <div class="skins-grid">
+                        <!-- Catalog (Left) -->
+                        <div class="card skins-catalog">
+                            <div class="search-row">
+                                <input type="text" class="form-input" id="skins-search" placeholder="Ник или тег: рыцарь, мрачный, 3d…">
+                                <button class="btn btn-primary" id="btn-skins-search">Найти</button>
+                            </div>
+                            <div class="category-pills" id="category-pills"></div>
+                            <p class="catalog-status" id="catalog-status">Выберите скин или найдите ник / тег. Карточки грузятся по 24.</p>
+                            <div class="favorites-section" id="skins-favorites"></div>
+                            <div class="skins-grid-container" id="skins-grid"></div>
+                            <div class="catalog-footer">
+                                <button class="btn btn-primary" id="btn-upload-skin">Загрузить свой .png</button>
+                                <span class="count-label" id="skins-count"></span>
+                            </div>
+                        </div>
+
+                        <!-- Preview (Right) -->
+                        <div class="card skins-preview">
+                            <h3 class="card-title">Предпросмотр 360°</h3>
+                            <p class="card-subtitle">Потяните мышью или поверните кнопками</p>
+                            <div class="skin-viewer-wrap">
+                                <div id="skin-viewer"></div>
+                                <div id="skin-viewer-empty">Выберите скин из каталога</div>
+                            </div>
+                            <div class="skin-status" id="skin-status">Скин не выбран</div>
+                            <div class="rotate-controls">
+                                <button class="btn btn-primary" id="btn-rotate-left" aria-label="Повернуть влево">⟲</button>
+                                <button class="btn btn-primary" id="btn-skin-autorotate" aria-label="Автовращение 360°" title="Автовращение 360°">360°</button>
+                                <button class="btn btn-primary" id="btn-rotate-right" aria-label="Повернуть вправо">⟳</button>
+                            </div>
+                            <div class="form-group">
+                                <div class="segmented" role="group" aria-label="Модель скина">
+                                    <button class="seg-btn active" data-model="classic" role="radio" aria-checked="true">Classic 4px</button>
+                                    <button class="seg-btn" data-model="slim" role="radio" aria-checked="false">Slim 3px</button>
+                                </div>
+                            </div>
+                            <button class="btn btn-primary btn-lg" id="btn-apply-skin">Применить</button>
+                            <button class="btn btn-outline btn-lg" id="btn-skin-server-command" type="button">Команда /skin для сервера</button>
+                            <p class="skin-server-hint" id="skin-server-hint">Скопируйте команду и вставьте её в чат сервера, чтобы надеть скин на Paper, Purpur или Spigot.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Chat -->
+            <section id="page-chat" class="page" data-page="chat" role="tabpanel" aria-labelledby="chat-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Чат</h1>
+                            <p class="page-subtitle">Личные переписки с друзьями через Supabase — список обновляется каждые 5 секунд.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-chat-sql">Открыть SQL-схему чата</button>
+                    </header>
+
+                    <div class="chat-shell card">
+                        <div class="chat-dialogs">
+                            <div class="chat-dialogs-title">Диалоги</div>
+                            <div class="chat-dialog-list" id="chat-dialog-list"></div>
+                            <p class="chat-hint" id="chat-hint">Если чат не работает — нажмите «Открыть SQL-схему чата» и выполните файл supabase_chat.sql в Supabase SQL Editor.</p>
+                        </div>
+                        <div class="chat-main">
+                            <div class="chat-header">
+                                <div class="chat-peer">
+                                    <div class="chat-peer-avatar" id="chat-peer-avatar">#</div>
+                                    <div><div class="chat-peer-name" id="chat-peer-name">Выберите друга</div><div class="chat-peer-status" id="chat-peer-status">Личная переписка</div></div>
+                                </div>
+                            </div>
+                            <div class="chat-messages" id="chat-messages"></div>
+                            <div class="chat-input-row">
+                                <input type="text" class="form-input" id="chat-input" placeholder="Сообщение…" maxlength="1000">
+                                <button class="btn btn-primary" id="btn-chat-send">Отправить</button>
+                            </div>
+                            <p class="chat-rules">Правила общения: без спама, рекламы и оскорблений — не чаще одного сообщения в 2 секунды.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Mods -->
+            <section id="page-mods" class="page" data-page="mods" role="tabpanel" aria-labelledby="mods-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Моды</h1>
+                            <p class="page-subtitle">Моды, шейдеры, текстур-паки и готовые сборки устанавливаются только в папку текущей сборки.</p>
+                            <div class="mods-context-badge" id="mods-context-badge">
+                                <span>Открыта сборка</span>
+                                <strong id="mods-context-build">Загрузка…</strong>
+                                <code id="mods-context-path">profiles\&lt;id&gt;\mods</code>
+                            </div>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-mods-folder">Папка mods</button>
+                    </header>
+
+                    <div class="catalog-split">
+                        <main class="catalog-main">
+                            <div class="card mods-toolbar">
+                                <div class="toolbar-row">
+                                    <div class="segmented" id="mods-mode">
+                                        <button class="seg-btn active" data-mode="search" role="radio" aria-checked="true">Поиск</button>
+                                        <button class="seg-btn" data-mode="downloads" role="radio" aria-checked="false">Загрузки<i class="seg-count" id="mods-downloads-count" hidden>0</i></button>
+                                        <button class="seg-btn" data-mode="installed" role="radio" aria-checked="false">Установленные</button>
+                                    </div>
+                                    <div class="segmented" id="mods-content-type" role="radiogroup" aria-label="Тип контента">
+                                        <button class="seg-btn active" data-type="mod" role="radio" aria-checked="true">Моды</button>
+                                        <button class="seg-btn" data-type="shader" role="radio" aria-checked="false">Шейдеры</button>
+                                        <button class="seg-btn" data-type="resourcepack" role="radio" aria-checked="false">Текстур-паки</button>
+                                        <button class="seg-btn" data-type="modpack" role="radio" aria-checked="false">Сборки</button>
+                                    </div>
+                                    <input type="text" class="form-input" id="mods-search" placeholder="Поиск модов: JEI, Sodium, Create…">
+                                    <button class="btn btn-primary" id="btn-mods-search">Найти</button>
+                                </div>
+                            </div>
+
+                            <div class="card mods-body">
+                                <div class="mods-header">
+                                    <span class="mods-count" id="mods-count"></span>
+                                    <span class="mods-hint" id="mods-hint"></span>
+                                </div>
+                                <div class="mods-cross-hint" id="mods-cross-hint" hidden>
+                                    <span class="mods-cross-text" id="mods-cross-text">Эта сборка использует OptiFine — шейдеры и текстур-паки находятся в соседних вкладках.</span>
+                                    <button class="btn btn-outline btn-sm" data-cross-type="shader" type="button">Шейдеры</button>
+                                    <button class="btn btn-outline btn-sm" data-cross-type="resourcepack" type="button">Текстур-паки</button>
+                                </div>
+                                <div class="mods-list" id="mods-list"></div>
+                                <div class="versions-footer">
+                                    <button class="btn btn-secondary" id="btn-mods-more">Показать ещё</button>
+                                </div>
+                            </div>
+                        </main>
+
+                        <aside class="filter-sidebar">
+                            <div class="card filter-panel">
+                                <div class="filter-target">
+                                    <span class="filter-eyebrow">Целевая сборка</span>
+                                    <strong id="mods-target-build">Загрузка…</strong>
+                                    <span id="mods-target-path">profiles\&lt;id&gt;\mods</span>
+                                </div>
+                                <label class="filter-label" for="mods-loader">Загрузчик</label>
+                                <select class="form-select" id="mods-loader" aria-label="Загрузчик">
+                                    <option value="">Vanilla / без загрузчика</option>
+                                    <option value="fabric">Fabric</option>
+                                    <option value="forge">Forge</option>
+                                    <option value="neoforge">NeoForge</option>
+                                    <option value="quilt">Quilt</option>
+                                    <option value="optifine">OptiFine</option>
+                                </select>
+                                <label class="filter-label" for="mods-game-version">Версия игры</label>
+                                <select class="form-select" id="mods-game-version" aria-label="Версия игры"></select>
+                                <label class="filter-label" for="mods-pack-target" id="mods-pack-target-label" hidden>Куда установить сборку</label>
+                                <select class="form-select" id="mods-pack-target" aria-label="Куда установить сборку" hidden></select>
+                            </div>
+
+                            <div class="card filter-panel">
+                                <h3 class="card-title">Категории</h3>
+                                <div class="category-pills filter-pills" id="mods-categories"></div>
+                            </div>
+
+                            <div class="card filter-panel compat-panel" id="mods-compat-panel">
+                                <h3 class="card-title">Совместимость</h3>
+                                <div class="compat-env" id="mods-compat-env">
+                                    <div class="compat-loading">Проверяем сборку…</div>
+                                </div>
+                                <div class="compat-alerts" id="mods-compat-alerts"></div>
+                                <button class="btn btn-secondary btn-sm compat-fix" id="btn-mods-install-missing" type="button" hidden>Установить недостающие</button>
+                            </div>
+
+                            <div class="card filter-panel" id="mods-engine-panel" hidden>
+                                <h3 class="card-title" id="mods-engine-title">Совместимость</h3>
+                                <div class="category-pills filter-pills" id="mods-engine-pills"></div>
+                                <p class="filter-note" id="mods-engine-note"></p>
+                            </div>
+
+                            <div class="card filter-panel">
+                                <h3 class="card-title">Установлено</h3>
+                                <div class="installed-summary" id="mods-installed-summary">
+                                    <div class="summary-value"><strong id="mods-installed-count">0</strong><span>файлов</span></div>
+                                    <div class="summary-detail" id="mods-installed-detail">Текущая сборка</div>
+                                    <div class="installed-breakdown" id="mods-installed-breakdown"></div>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Versions -->
+            <section id="page-versions" class="page" data-page="versions" role="tabpanel" aria-labelledby="versions-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Версии и сборки</h1>
+                            <p class="page-subtitle">Единый список: Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine и связки Forge + OptiFine / Fabric + OptiFine. Установленные — сверху и сразу к запуску.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-refresh-versions">Обновить список</button>
+                    </header>
+
+                    <div class="catalog-split">
+                        <main class="catalog-main">
+                            <div class="card versions-toolbar">
+                                <div class="toolbar-row">
+                                    <input type="text" class="form-input" id="version-search" placeholder="Поиск: Fabric 1.21.1, Forge 1.20.1…">
+                                </div>
+                            </div>
+
+                            <div class="card versions-body">
+                                <div class="versions-header">
+                                    <span class="versions-count" id="versions-count">Загрузка версий…</span>
+                                    <span class="versions-hint" id="versions-hint"></span>
+                                </div>
+                                <div class="task-progress" id="versions-progress" hidden>
+                                    <div class="task-progress-row">
+                                        <span class="task-progress-label" id="versions-progress-label">Загрузка…</span>
+                                        <span class="task-progress-percent" id="versions-progress-percent"></span>
+                                        <button class="btn btn-icon task-cancel" id="btn-cancel-task-version" type="button" title="Отменить загрузку" aria-label="Отменить загрузку">✕</button>
+                                    </div>
+                                    <div class="progress-bar"><div class="progress-fill" id="versions-progress-fill"></div></div>
+                                </div>
+                                <div class="favorites-section" id="version-favorites"></div>
+                                <div class="versions-list" id="versions-list"></div>
+                                <div class="versions-footer">
+                                    <button class="btn btn-secondary" id="btn-versions-more">Показать ещё</button>
+                                </div>
+                            </div>
+                        </main>
+
+                        <aside class="filter-sidebar">
+                            <div class="card filter-panel selected-build-panel">
+                                <span class="filter-eyebrow">Выбранная сборка</span>
+                                <strong id="versions-selected-build">Загрузка…</strong>
+                                <span id="versions-selected-meta">Minecraft · Vanilla</span>
+                            </div>
+
+                            <div class="card filter-panel">
+                                <h3 class="card-title">Ядро</h3>
+                                <div class="category-pills filter-pills" id="versions-loader-filter">
+                                    <button class="category-pill active" data-loader="all" aria-pressed="true">Все</button>
+                                    <button class="category-pill" data-loader="vanilla" aria-pressed="false">Vanilla</button>
+                                    <button class="category-pill" data-loader="fabric" aria-pressed="false">Fabric</button>
+                                    <button class="category-pill" data-loader="forge" aria-pressed="false">Forge</button>
+                                    <button class="category-pill" data-loader="neoforge" aria-pressed="false">NeoForge</button>
+                                    <button class="category-pill" data-loader="quilt" aria-pressed="false">Quilt</button>
+                                    <button class="category-pill" data-loader="optifine" aria-pressed="false">OptiFine</button>
+                                    <button class="category-pill" data-loader="forgeoptifine" aria-pressed="false">Forge + OptiFine</button>
+                                    <button class="category-pill" data-loader="fabricoptifine" aria-pressed="false">Fabric + OptiFine</button>
+                                </div>
+                                <label class="switch-group filter-switch" title="Показывать снапшоты">
+                                    <span>Показывать снапшоты</span>
+                                    <span class="switch">
+                                        <input type="checkbox" id="snapshots-toggle" checked>
+                                        <span class="switch-slider"></span>
+                                    </span>
+                                </label>
+                            </div>
+
+                            <div class="card filter-panel">
+                                <h3 class="card-title">Эпохи</h3>
+                                <div class="category-pills filter-pills" id="versions-era-filter">
+                                    <button class="category-pill active" data-era="all" aria-pressed="true">Все</button>
+                                    <button class="category-pill" data-era="1.21+" aria-pressed="false">1.21+</button>
+                                    <button class="category-pill" data-era="1.20" aria-pressed="false">1.20</button>
+                                    <button class="category-pill" data-era="1.16-1.19" aria-pressed="false">1.16–1.19</button>
+                                    <button class="category-pill" data-era="1.8-1.12" aria-pressed="false">1.8–1.12</button>
+                                    <button class="category-pill" data-era="1.0-1.7" aria-pressed="false">1.0–1.7</button>
+                                </div>
+                            </div>
+                        </aside>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Settings -->
+            <section id="page-settings" class="page" data-page="settings" role="tabpanel" aria-labelledby="settings-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Настройки</h1>
+                            <p class="page-subtitle">Память, папка игры и Java. Все данные по умолчанию остаются на диске D:.</p>
+                        </div>
+                    </header>
+
+                    <div class="settings-scroll">
+                        <!-- Language Card -->
+                        <div class="card">
+                            <h3 class="card-title">Язык интерфейса</h3>
+                            <p class="card-desc">Язык применяется сразу и сохраняется в config.json.</p>
+                            <div class="theme-row">
+                                <div class="segmented segmented-language" id="language-switch" role="group" aria-label="Язык интерфейса" data-i18n-skip>
+                                    <button class="seg-btn" data-lang="ru" role="radio" aria-checked="true">Русский</button>
+                                    <button class="seg-btn" data-lang="en" role="radio" aria-checked="false">English</button>
+                                    <button class="seg-btn" data-lang="be" role="radio" aria-checked="false">Беларуская</button>
+                                    <button class="seg-btn" data-lang="kk" role="radio" aria-checked="false">Қазақша</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Theme Card -->
+                        <div class="card">
+                            <h3 class="card-title">Тема оформления и палитра</h3>
+                            <p class="card-desc">Тема применяется мгновенно и сохраняется в config.json.</p>
+                            <div class="theme-row">
+                                <div class="segmented" id="theme-switch" role="group" aria-label="Тема">
+                                    <button class="seg-btn" data-theme="dark" role="radio" aria-checked="false">Тёмная</button>
+                                    <button class="seg-btn" data-theme="light" role="radio" aria-checked="false">Светлая</button>
+                                    <button class="seg-btn" data-theme="custom" role="radio" aria-checked="false">Своя палитра</button>
+                                </div>
+                            </div>
+                            <div class="palette-block">
+                                <div class="palette-caption">Готовая палитра</div>
+                                <div class="swatch-row" id="accent-presets" role="group" aria-label="Готовая палитра">
+                                    <button class="accent-swatch" type="button" data-accent="#FF4D4D" style="--sw:#FF4D4D" title="Красный" aria-label="Красный"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#FF9F1C" style="--sw:#FF9F1C" title="Оранжевый" aria-label="Оранжевый"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#FFD60A" style="--sw:#FFD60A" title="Жёлтый" aria-label="Жёлтый"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#34D399" style="--sw:#34D399" title="Зелёный" aria-label="Зелёный"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#00D4FF" style="--sw:#00D4FF" title="Голубой" aria-label="Голубой"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#4C7DFF" style="--sw:#4C7DFF" title="Синий" aria-label="Синий"></button>
+                                    <button class="accent-swatch" type="button" data-accent="#A855F7" style="--sw:#A855F7" title="Фиолетовый" aria-label="Фиолетовый"></button>
+                                </div>
+                                <div class="palette-caption">Свой оттенок</div>
+                                <div class="palette-row">
+                                    <input type="range" class="hue-slider" id="accent-hue" min="0" max="360" step="1" value="190" aria-label="Оттенок">
+                                    <input type="color" class="accent-picker" id="accent-color" value="#00D4FF" aria-label="Акцент">
+                                    <span class="palette-value" id="accent-value">#00D4FF</span>
+                                </div>
+                            </div>
+                            <div class="custom-theme-row" id="custom-theme-row" style="display: none;">
+                                <label class="color-field"><span>Верхний градиент</span><input type="color" id="theme-c-grad" value="#1E3557"></label>
+                                <label class="color-field"><span>Основной фон</span><input type="color" id="theme-c-bg" value="#0D1420"></label>
+                                <label class="color-field"><span>Акцент / вырез</span><input type="color" id="theme-c-accent" value="#00D4FF"></label>
+                                <label class="color-field"><span>Левая панель</span><input type="color" id="theme-c-sidebar" value="#131C2E"></label>
+                                <button class="btn btn-outline btn-sm" id="btn-theme-reset">Сбросить по умолчанию</button>
+                            </div>
+                        </div>
+
+                        <!-- Memory Card -->
+                        <div class="card">
+                            <h3 class="card-title">Оперативная память</h3>
+                            <p class="card-desc" id="ram-desc">Выделяется для JVM. Всего в системе: — ГБ, рекомендуется — ГБ.</p>
+                            <div class="ram-display" id="ram-value">4 ГБ (4096 МБ)</div>
+                            <input type="range" class="slider" id="ram-slider" min="1024" max="16384" step="512" value="4096">
+                            <p class="form-hint">Меньше памяти — стабильнее для слабых ПК. Больше — для сборок с модами.</p>
+                        </div>
+
+                        <!-- Path Card -->
+                        <div class="card">
+                            <h3 class="card-title">Папка игры</h3>
+                            <p class="card-desc">Здесь хранятся версии, библиотеки, ассеты и mods. По умолчанию — D:\MyMinecraftLauncher\.minecraft.</p>
+                            <div class="input-group">
+                                <input type="text" class="form-input" id="path-input" readonly>
+                                <button class="btn btn-secondary" id="btn-browse-path">Обзор</button>
+                                <button class="btn btn-primary" id="btn-apply-path">Применить</button>
+                            </div>
+                            <div class="path-info" id="path-info"></div>
+                            <p class="path-warning" id="path-warning"></p>
+                            <div class="path-actions">
+                                <button class="btn btn-primary btn-sm" id="btn-change-disk" type="button">Сменить диск и перенести сборки...</button>
+                                <button class="btn btn-outline btn-sm" data-action="open-game-dir">Открыть папку</button>
+                                <button class="btn btn-outline btn-sm" id="btn-reset-path">Сбросить путь</button>
+                            </div>
+                        </div>
+
+                        <!-- Java Card -->
+                        <div class="card">
+                            <h3 class="card-title">Java</h3>
+                            <p class="card-desc">Java 8/17/21 скачивается автоматически в <папка игры>\runtime — тоже на D:.</p>
+                            <div class="java-status" id="java-status">Проверка…</div>
+                            <code class="java-path" id="java-path"></code>
+                            <button class="btn btn-secondary" id="btn-check-java">Проверить / установить Java</button>
+                        </div>
+
+                        <!-- Behavior Card -->
+                        <div class="card">
+                            <h3 class="card-title">Поведение</h3>
+                            <p class="card-desc">Мелочи, которые делают запуск удобнее.</p>
+                            <label class="switch-group">
+                                <span>Сворачивать лаунчер после запуска игры</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="setting-minimize">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </label>
+                            <label class="switch-group">
+                                <span>Скины друзей в игре (authlib-injector)</span>
+                                <label class="switch">
+                                    <input type="checkbox" id="setting-skins">
+                                    <span class="switch-slider"></span>
+                                </label>
+                            </label>
+                        </div>
+
+                        <!-- Maintenance Card -->
+                        <div class="card">
+                            <h3 class="card-title">Обслуживание</h3>
+                            <div class="maintenance-buttons">
+                                <button class="btn btn-secondary" data-action="open-mods">Папка mods</button>
+                                <button class="btn btn-secondary" data-action="open-logs">Открыть логи</button>
+                                <button class="btn btn-secondary" data-action="open-config">Открыть config.json</button>
+                            </div>
+                        </div>
+
+                        <p class="app-footer-version" id="settings-version">v1.0.0 · портативная установка · config.json рядом с .exe</p>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Toast Container -->
+        <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
+
+        <!-- Modal Overlay -->
+        <div id="modal-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title" style="display: none;">
+            <div class="modal" id="modal">
+                <div class="modal-header">
+                    <h3 id="modal-title">Заголовок</h3>
+                    <button class="modal-close" id="modal-close" aria-label="Закрыть">×</button>
+                </div>
+                <div class="modal-body" id="modal-body"></div>
+                <div class="modal-footer" id="modal-footer"></div>
+            </div>
+        </div>
+
+        <!-- Loader Dialog -->
+        <div id="loader-overlay" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="loader-title" style="display: none;">
+            <div class="modal loader-modal">
+                <div class="loader-spinner" aria-hidden="true"></div>
+                <h3 id="loader-title">Загрузка…</h3>
+                <p id="loader-message">Подождите, идёт выполнение задачи.</p>
+                <div class="loader-progress" id="loader-progress"><div class="loader-progress-fill"></div></div>
+                <p class="loader-percent" id="loader-percent">0%</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
