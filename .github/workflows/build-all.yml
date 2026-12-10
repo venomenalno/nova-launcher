@@ -47,6 +47,7 @@ jobs:
           echo "Building version $RAW"
 
       - name: Set up Python
+        if: matrix.os_name != 'linux'
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
@@ -66,18 +67,19 @@ jobs:
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
+          $root = (Get-Location).Path
           $add = @(
-            "--add-data", "assets;assets",
-            "--add-data", "web;web",
-            "--add-data", "supabase_schema.sql;.",
-            "--add-data", "supabase_skins.sql;.",
-            "--add-data", "supabase_chat.sql;."
+            "--add-data", "$root\assets;assets",
+            "--add-data", "$root\web;web",
+            "--add-data", "$root\supabase_schema.sql;.",
+            "--add-data", "$root\supabase_skins.sql;.",
+            "--add-data", "$root\supabase_chat.sql;."
           )
-          if (Test-Path "tools\yggdrasil_key.pem") { $add += @("--add-data", "tools\yggdrasil_key.pem;tools") }
-          if (Test-Path "tools\authlib-injector.jar") { $add += @("--add-data", "tools\authlib-injector.jar;tools") }
+          if (Test-Path "tools\yggdrasil_key.pem") { $add += @("--add-data", "$root\tools\yggdrasil_key.pem;tools") }
+          if (Test-Path "tools\authlib-injector.jar") { $add += @("--add-data", "$root\tools\authlib-injector.jar;tools") }
           python -m PyInstaller --noconfirm --clean --onedir --windowed --noupx `
             --name "$env:APP_NAME" `
-            --icon "assets\icon.ico" `
+            --icon "$root\assets\icon.ico" `
             @add `
             --collect-all customtkinter `
             --collect-all minecraft_launcher_lib `
@@ -105,8 +107,13 @@ jobs:
         if: matrix.os_name == 'linux'
         shell: bash
         run: |
+          # python3-gi comes from apt and matches only the system interpreter,
+          # so build with a venv over system python (system site packages).
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq python3-venv python3-gi gir1.2-webkit2-4.1
+          python3 -m venv --system-site-packages ci-venv
           chmod +x build_linux.sh
-          ./build_linux.sh
+          PYTHON_BIN="$PWD/ci-venv/bin/python3" ./build_linux.sh
 
       # ---------------------------------------------------------- macOS
       - name: Build macOS

@@ -33,23 +33,25 @@ fi
 # cross-platform .ico when no Linux-specific icon is shipped.
 ICON_ARGS=()
 if [ -f assets/icon.png ]; then
-    ICON_ARGS=("--icon" "assets/icon.png")
+    ICON_ARGS=(--icon "$PWD/assets/icon.png")
 elif [ -f assets/icon.icns ]; then
-    ICON_ARGS=("--icon" "assets/icon.icns")
+    ICON_ARGS=(--icon "$PWD/assets/icon.icns")
 fi
 
 # Windows-only .NET/WebView2 bootstrap is not collected on Linux.
-ADD_DATA=("--add-data" "assets:assets" "--add-data" "web:web")
+# PyInstaller resolves --add-data sources relative to --specpath, so pass
+# absolute source paths.
+ADD_DATA=(--add-data "$PWD/assets:assets" --add-data "$PWD/web:web")
 for f in supabase_schema.sql supabase_skins.sql supabase_chat.sql legal_notice.txt; do
     if [ -f "$f" ]; then
-        ADD_DATA+=(--add-data "$f:.")
+        ADD_DATA+=(--add-data "$PWD/$f:." )
     fi
 done
 if [ -f tools/yggdrasil_key.pem ]; then
-    ADD_DATA+=(--add-data "tools/yggdrasil_key.pem:tools")
+    ADD_DATA+=(--add-data "$PWD/tools/yggdrasil_key.pem:tools")
 fi
 if [ -f tools/authlib-injector.jar ]; then
-    ADD_DATA+=(--add-data "tools/authlib-injector.jar:tools")
+    ADD_DATA+=(--add-data "$PWD/tools/authlib-injector.jar:tools")
 fi
 
 "$PYTHON_BIN" -m PyInstaller \

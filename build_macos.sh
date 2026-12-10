@@ -20,20 +20,23 @@ PYTHON_BIN="${PYTHON_BIN:-python3}"
 "$PYTHON_BIN" -m pip install "pyobjc-framework-Cocoa" "pyobjc-framework-Quartz" 2>/dev/null || true
 
 # --------------------------------------------------------------- bundle
+# PyInstaller resolves --add-data sources relative to --specpath; absolute
+# paths keep the bundle correct.  ${arr[@]+...} guards empty-array expansion
+# under macOS's stock bash 3.2 with set -u.
 ICON_ARGS=()
-[ -f assets/icon.icns ] && ICON_ARGS=("--icon" "assets/icon.icns")
+[ -f assets/icon.icns ] && ICON_ARGS=(--icon "$PWD/assets/icon.icns")
 
-ADD_DATA=("--add-data" "assets:assets" "--add-data" "web:web")
+ADD_DATA=(--add-data "$PWD/assets:assets" --add-data "$PWD/web:web")
 for f in supabase_schema.sql supabase_skins.sql supabase_chat.sql legal_notice.txt; do
     if [ -f "$f" ]; then
-        ADD_DATA+=(--add-data "$f:.")
+        ADD_DATA+=(--add-data "$PWD/$f:." )
     fi
 done
 if [ -f tools/yggdrasil_key.pem ]; then
-    ADD_DATA+=(--add-data "tools/yggdrasil_key.pem:tools")
+    ADD_DATA+=(--add-data "$PWD/tools/yggdrasil_key.pem:tools")
 fi
 if [ -f tools/authlib-injector.jar ]; then
-    ADD_DATA+=(--add-data "tools/authlib-injector.jar:tools")
+    ADD_DATA+=(--add-data "$PWD/tools/authlib-injector.jar:tools")
 fi
 
 "$PYTHON_BIN" -m PyInstaller \
@@ -42,7 +45,7 @@ fi
     --onedir \
     --windowed \
     --name "$APP_NAME" \
-    "${ICON_ARGS[@]}" \
+    ${ICON_ARGS[@]+"${ICON_ARGS[@]}"} \
     "${ADD_DATA[@]}" \
     --collect-all customtkinter \
     --collect-all minecraft_launcher_lib \
