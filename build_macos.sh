@@ -63,14 +63,18 @@ fi
     --specpath build/macos \
     main.py
 
-APP_BUNDLE="dist/$APP_NAME/$APP_NAME.app"
-if [ ! -d "$APP_BUNDLE" ]; then
-    echo "[error] expected app bundle not found: $APP_BUNDLE" >&2
+# Locate the produced app bundle (PyInstaller places it either directly in
+# dist/ or inside the dist/<name>/ onedir folder depending on version).
+APP_BUNDLE="$(find dist -maxdepth 3 -name "$APP_NAME.app" -type d 2>/dev/null | head -n 1)"
+if [ -z "$APP_BUNDLE" ] || [ ! -d "$APP_BUNDLE" ]; then
+    echo "[error] expected app bundle not found under dist/" >&2
+    ls -R dist | head -40 >&2
     exit 1
 fi
+echo "[bundle] $APP_BUNDLE"
 
-# Launcher-owned folders live next to the binary (portable layout).
-mkdir -p "dist/$APP_NAME/logs" "dist/$APP_NAME/temp"
+# Launcher-owned folders live next to the bundled binary (portable layout).
+mkdir -p "$APP_BUNDLE/Contents/MacOS/logs" "$APP_BUNDLE/Contents/MacOS/temp"
 
 # --------------------------------------------------------------- artifacts
 ditto -c -k --sequesterRsrc --keepParent "$APP_BUNDLE" "$OUT_ZIP" 2>/dev/null \
