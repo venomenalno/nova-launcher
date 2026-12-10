@@ -1,0 +1,13 @@
+/*.sh text eol=lf
+/.github/** text eol=lf
+*.py text eol=lf
+*.js text eol=lf
+*.css text eol=lf
+*.html text eol=lf
+*.iss text eol=crlf
+*.bat text eol=crlf
+*.png binary
+*.ico binary
+*.jar binary
+*.exe binary
+*.icns binary
