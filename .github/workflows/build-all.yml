@@ -31,7 +31,9 @@ jobs:
           - os_name: linux
             runner: ubuntu-latest
           - os_name: macos
-            runner: macos-latest
+            # Separate Intel pool: the arm64 (macos-latest) fleet repeatedly
+            # fails to lease a runner ("capacity constraints ... arm64").
+            runner: macos-15-intel
     steps:
       - name: Checkout
         uses: actions/checkout@v4
