@@ -5514,7 +5514,8 @@ class NovaBridge:
         self._save()
         return self._ok(
             conversation=conversation,
-            messages=list(reversed(cached[-80:])),
+            # Ascending time: oldest on top, newest above the input (Telegram-style).
+            messages=list(cached[-80:]),
             unread=self._chat_unread_counts(),
         )
 

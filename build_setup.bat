@@ -7,7 +7,7 @@ set "PYTHON=%ROOT%.venv\Scripts\python.exe"
 set "DIST_DIR=%ROOT%dist\NOVA Launcher"
 set "SETUP_EXE=%ROOT%dist\NOVALauncher-Setup.exe"
 set "PERSONAL_CFG=%ROOT%build\setup-personal-config.json"
-set "APP_VERSION=1.0.0"
+set "APP_VERSION=1.0.2"
 set "PF86=%ProgramFiles(x86)%"
 
 if not exist "%PYTHON%" (

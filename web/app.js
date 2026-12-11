@@ -1537,7 +1537,7 @@
         });
     }
     function renderSidebar() {
-        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.0'} · портативный режим`;
+        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.2'} · портативный режим`;
         const label = state.profile ? (state.profile.label || state.profile.mc_version || state.profile.installed_id) : '';
         $('#sidebar-version').textContent = label ? `Сборка: ${label}` : 'Сборка не выбрана';
     }
@@ -4061,7 +4061,7 @@
         $('#java-path').textContent = java ? java.path : `${system.game_dir || ''}\\runtime`;
         $('#setting-minimize').checked = Boolean(system.minimize_on_launch);
         $('#setting-skins').checked = Boolean(system.skins_enabled);
-        $('#settings-version').textContent = `v${system.app_version || '1.0.0'} · портативная установка · config.json рядом с .exe`;
+        $('#settings-version').textContent = `v${system.app_version || '1.0.2'} · портативная установка · config.json рядом с .exe`;
         renderHome();
     }
 

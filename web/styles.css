@@ -609,6 +609,18 @@ body {
     flex-wrap: wrap;
 }
 
+/* Home header (profile chip + disk chip) must stay above every decorative
+   layer of the page: wallpaper, hero cover, scaled bubbles. */
+#page-home .page-header {
+    position: relative;
+    z-index: 50;
+    pointer-events: auto;
+}
+
+#page-home .home-wallpaper {
+    pointer-events: none;
+}
+
 .header-left {
     flex: 1;
     min-width: 200px;
@@ -5099,6 +5111,7 @@ body {
 
 .chat-msg {
     display: flex;
+    flex: 0 0 auto;
     gap: 10px;
     align-items: flex-end;
     max-width: 78%;

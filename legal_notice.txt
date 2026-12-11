@@ -1,4 +1,4 @@
-﻿NOVA Launcher 1.0.0
+﻿NOVA Launcher 1.0.2
 
 RU: NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.
 

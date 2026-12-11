@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag / version to build (e.g. v1.0.1)"
+        description: "Release tag / version to build (e.g. v1.0.2)"
         required: false
         default: ""
 
@@ -34,7 +34,7 @@ jobs:
           RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
           RAW="${RAW:-${GITHUB_REF_NAME}}"
           RAW="${RAW#v}"
-          [ -z "$RAW" ] && RAW="1.0.1"
+          [ -z "$RAW" ] && RAW="1.0.2"
           echo "VERSION=$RAW" >> "$GITHUB_ENV"
           echo "Building version $RAW"
 
@@ -166,7 +166,7 @@ jobs:
         run: |
           RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
           RAW="${RAW:-${GITHUB_REF_NAME}}"
-          [ -z "$RAW" ] && RAW="v1.0.1"
+          [ -z "$RAW" ] && RAW="v1.0.2"
           case "$RAW" in v*) ;; *) RAW="v$RAW" ;; esac
           echo "TAG=$RAW" >> "$GITHUB_ENV"
 
