@@ -2,12 +2,12 @@
 
 Run by ``build.bat`` after PyInstaller:
 
-* restores ``dist/NOVA-Launcher/config.json`` from the backup made before the
+* restores ``dist/NOVA Launcher/config.json`` from the backup made before the
   build (and forces ``skins_enabled`` to true);
 * places the persistent Yggdrasil RSA key and authlib-injector next to the exe;
-* packs ``dist/NOVA-Launcher-friends.zip`` without any personal config, logs,
+* packs ``dist/NOVALauncher-friends.zip`` without any personal config, logs,
   caches or development keys.  The archive root matches the existing layout
-  (``NOVA-Launcher.exe`` + ``_internal/...``).
+  (``NOVA Launcher.exe`` + ``_internal/...``).
 """
 
 from __future__ import annotations
@@ -20,9 +20,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-DIST = ROOT / "dist" / "NOVA-Launcher"
+DIST = ROOT / "dist" / "NOVA Launcher"
 CONFIG_BACKUP = ROOT / "build" / "dist-config-backup.json"
-FRIEND_ZIP = ROOT / "dist" / "NOVA-Launcher-friends.zip"
+FRIEND_ZIP = ROOT / "dist" / "NOVALauncher-friends.zip"
 
 TOOLS = ("yggdrasil_key.pem", "authlib-injector.jar")
 AUTHLIB_FALLBACK = ROOT / "assets" / "authlib-injector.jar"
@@ -106,11 +106,11 @@ def included_files():
 
 
 def build_zip() -> int:
-    if not (DIST / "NOVA-Launcher.exe").is_file():
-        return fail("dist/NOVA-Launcher/NOVA-Launcher.exe is missing")
+    if not (DIST / "NOVA Launcher.exe").is_file():
+        return fail("dist/NOVA Launcher/NOVA Launcher.exe is missing")
     for name in TOOLS:
         if not (DIST / "tools" / name).is_file():
-            return fail(f"dist/NOVA-Launcher/tools/{name} is missing")
+            return fail(f"dist/NOVA Launcher/tools/{name} is missing")
 
     files = list(included_files())
     if not files:

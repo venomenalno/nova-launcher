@@ -108,7 +108,7 @@ cd D:\MyMinecraftLauncher
 Готовый файл:
 
 ```text
-D:\MyMinecraftLauncher\dist\NOVA-Launcher\NOVA-Launcher.exe
+D:\MyMinecraftLauncher\dist\NOVA Launcher\NOVA Launcher.exe
 ```
 
 Ручная команда (эквивалент `build.bat`):
@@ -119,7 +119,7 @@ $env:PYINSTALLER_CONFIG_DIR = "D:\MyMinecraftLauncher\build\pyinstaller-config"
 $env:TEMP = "D:\MyMinecraftLauncher\build\temp"
 $env:TMP  = "D:\MyMinecraftLauncher\build\temp"
 .\.venv\Scripts\python.exe -m PyInstaller --noconfirm --clean --onedir --windowed --noupx `
-  --name "NOVA-Launcher" `
+  --name "NOVA Launcher" `
   --icon "assets\icon.ico" `
   --add-data "assets;assets" `
   --collect-all customtkinter `
@@ -134,7 +134,7 @@ $env:TMP  = "D:\MyMinecraftLauncher\build\temp"
 `C:\Users\<user>\AppData\Local\Temp`. Это занимает место на системном диске и замедляет старт.
 `--onedir` запускается прямо из папки на D: и не трогает C:.
 
-`config.json` создаётся **рядом с `NOVA-Launcher.exe`** (в `dist\NOVA-Launcher`), а игровая папка
+`config.json` создаётся **рядом с `NOVA Launcher.exe`** (в `dist\NOVA Launcher`), а игровая папка
 по умолчанию остаётся `D:\MyMinecraftLauncher\.minecraft`.
 
 ## 5. Где что хранится
@@ -170,7 +170,7 @@ $env:TMP  = "D:\MyMinecraftLauncher\build\temp"
   но по умолчанию всё ставит в `runtime` на D:.
 - **Forge долго ставится** — это нормально: установщик запускает Java-процессы. Не закрывайте лаунчер.
 - **Антивирус ругается на .exe** — это типичная реакция на неподписанный PyInstaller-билд.
-- **Сборка не запускается** — запустите `NOVA-Launcher.exe` из PowerShell и посмотрите `launcher.log`.
+- **Сборка не запускается** — запустите `NOVA Launcher.exe` из PowerShell и посмотрите `launcher.log`.
 - **Нужно сбросить игру** — закройте лаунчер и удалите `D:\MyMinecraftLauncher\.minecraft`
   (настройки в `config.json` при этом сохранятся).
 

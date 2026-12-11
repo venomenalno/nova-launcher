@@ -6,7 +6,7 @@
 #endif
 #define MyAppName "NOVA Launcher"
 #define MyAppPublisher "NOVA Launcher"
-#define MyAppExeName "NOVA-Launcher.exe"
+#define MyAppExeName "NOVA Launcher.exe"
 
 [Setup]
 AppId={{B7C3E1A4-5D2F-4E8B-9A61-3F0C7D2E48A5}
@@ -25,7 +25,7 @@ PrivilegesRequired=admin
 PrivilegesRequiredOverridesAllowed=dialog
 MinVersion=10.0
 OutputDir=dist
-OutputBaseFilename=NOVA-Launcher-Setup
+OutputBaseFilename=NOVALauncher-Setup
 SetupIconFile=assets\icon.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
 UninstallDisplayName={#MyAppName}
@@ -44,8 +44,8 @@ Name: "russian"; MessagesFile: "compiler:Languages\Russian.isl"
 Name: "english"; MessagesFile: "compiler:Default.isl"
 
 [CustomMessages]
-russian.AsciiPath=Путь установки не должен содержать русские или другие не-латинские буквы.%nВыберите папку без кириллицы, например C:\NOVA-Launcher.
-english.AsciiPath=The install path must not contain non-Latin characters.%nChoose a path such as C:\NOVA-Launcher.
+russian.AsciiPath=Путь установки не должен содержать русские или другие не-латинские буквы.%nВыберите папку без кириллицы, например C:\NOVA Launcher.
+english.AsciiPath=The install path must not contain non-Latin characters.%nChoose a path such as C:\NOVA Launcher.
 russian.RemoveUserData=Удалить также настройки (config.json) и игровые файлы (.minecraft: миры, моды, версии)?%n%nНажмите «Нет», чтобы сохранить их.
 english.RemoveUserData=Also remove settings (config.json) and game files (.minecraft: worlds, mods, versions)?%n%nChoose No to keep them.
 
@@ -55,6 +55,7 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [InstallDelete]
 ; A running or stale copy must not leave old web/UI files behind: the whole
 ; bundled runtime is replaced, while config.json, logs and .minecraft stay.
+Type: files; Name: "{app}\NOVA-Launcher.exe"
 Type: filesandordirs; Name: "{app}\_internal"
 Type: filesandordirs; Name: "{app}\web"
 Type: filesandordirs; Name: "{app}\assets"
@@ -66,7 +67,7 @@ Name: "{app}"; Permissions: users-modify
 
 [Files]
 ; The user's personal config, logs and temporary caches must never be shipped.
-Source: "dist\NOVA-Launcher\*"; DestDir: "{app}"; \
+Source: "dist\NOVA Launcher\*"; DestDir: "{app}"; \
   Excludes: "\config.json,\config.json.*,\versions_cache.json,\skins_local.json,\launcher.log,\launcher.log.*,\bootstrap.log,\logs\*,\temp\*,\skins_cache\*,\.minecraft\*,*.log,*.tmp,*.part,__pycache__\*"; \
   Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "legal_notice.txt"; DestDir: "{app}"; Flags: ignoreversion
@@ -93,7 +94,7 @@ begin
   // The old build may still be running and holding the single-instance mutex,
   // which makes the freshly installed exe silently exit and the user keeps
   // seeing the stale window.  Force-close it before anything is copied.
-  Exec('taskkill.exe', '/f /im {#MyAppExeName}', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
+  Exec('taskkill.exe', '/f /im "{#MyAppExeName}"', '', SW_HIDE, ewWaitUntilTerminated, ResultCode);
   Sleep(300);
   Result := True;
 end;

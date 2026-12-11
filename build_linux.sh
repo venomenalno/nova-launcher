@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # NOVA Launcher — Linux x64 build (single code base with Windows/macOS).
-# Produces dist/NOVA-Launcher/ and NOVA-Launcher-linux-x64.tar.gz next to it.
+# Produces dist/NOVA Launcher/ and NOVALauncher-linux-x64.tar.gz next to it.
 #
 # pywebview uses the GTK + WebKit2 backend on Linux, so these system
 # packages are required: python3-gi gir1.2-webkit2-4.1
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="NOVA-Launcher"
-OUT_TARBALL="${APP_NAME}-linux-x64.tar.gz"
+APP_NAME="NOVA Launcher"
+OUT_TARBALL="NOVALauncher-linux-x64.tar.gz"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 # ------------------------------------------------------------- system deps

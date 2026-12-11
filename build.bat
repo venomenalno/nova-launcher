@@ -20,7 +20,7 @@ if not exist "%TEMP%" mkdir "%TEMP%"
 if not exist "%PYINSTALLER_CONFIG_DIR%" mkdir "%PYINSTALLER_CONFIG_DIR%"
 
 rem --clean wipes dist, so keep the portable user config outside it.
-set "DIST_DIR=%~dp0dist\NOVA-Launcher"
+set "DIST_DIR=%~dp0dist\NOVA Launcher"
 set "CONFIG_BACKUP=%~dp0build\dist-config-backup.json"
 if exist "%CONFIG_BACKUP%" del /q "%CONFIG_BACKUP%"
 if exist "%DIST_DIR%\config.json" copy /Y "%DIST_DIR%\config.json" "%CONFIG_BACKUP%" >nul
@@ -31,7 +31,7 @@ if exist "%DIST_DIR%\config.json" copy /Y "%DIST_DIR%\config.json" "%CONFIG_BACK
     --onedir ^
     --windowed ^
     --noupx ^
-    --name "NOVA-Launcher" ^
+    --name "NOVA Launcher" ^
     --icon "%~dp0assets\icon.ico" ^
     --add-data "%~dp0assets;assets" ^
     --add-data "%~dp0web;web" ^
@@ -93,16 +93,16 @@ if exist "%ISCC%" (
         echo Installed copy update skipped ^(NOVA_SKIP_INSTALL^).
     ) else (
         echo Updating the installed copy...
-        start /wait "" "%~dp0dist\NOVA-Launcher-Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
+        start /wait "" "%~dp0dist\NOVALauncher-Setup.exe" /VERYSILENT /SUPPRESSMSGBOXES /NORESTART
     )
 ) else (
     echo [WARN] Inno Setup 6 not found - installer build and auto-update skipped.
 )
 
 echo.
-echo Done: %~dp0dist\NOVA-Launcher\NOVA-Launcher.exe
-echo Installer: %~dp0dist\NOVA-Launcher-Setup.exe
-echo Clean friend archive: %~dp0dist\NOVA-Launcher-friends.zip
+echo Done: %~dp0dist\NOVA Launcher\NOVA Launcher.exe
+echo Installer: %~dp0dist\NOVALauncher-Setup.exe
+echo Clean friend archive: %~dp0dist\NOVALauncher-friends.zip
 echo The shared Supabase friends backend is built in.
 echo A unique user id, secret and friend code are created on first launch.
 if not defined NOVA_NO_PAUSE pause

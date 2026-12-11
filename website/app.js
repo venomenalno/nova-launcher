@@ -9,7 +9,7 @@
 /* ===================================================================== */
 const RELEASE_CONFIG = {
     // Current release shown on the page.
-    version: "1.0.0",
+    version: "1.0.1",
 
     // "owner/name" of the GitHub repo used to build download links and
     // (optionally) to follow the latest published release.
@@ -27,22 +27,22 @@ const RELEASE_CONFIG = {
     downloads: {
         windows: {
             label: "Windows",
-            file: "NOVA-Launcher-Setup.exe",
+            file: "NOVALauncher-Setup.exe",
             url: "",
             meta: "Windows 10 / 11 · x64",
         },
         linux: {
             label: "Linux",
-            file: "NOVA-Launcher-linux-x64.tar.gz",
+            file: "NOVALauncher-linux-x64.tar.gz",
             url: "",
             meta: "x86_64 · tar.gz",
         },
         macos: {
             label: "macOS",
-            file: "NOVA-Launcher-macos.zip",
+            file: "NOVALauncher-macos.zip",
             url: "",
-            altFile: "NOVA-Launcher-macos.dmg", // shown as a secondary link
-            meta: "Apple silicon / Intel · .app",
+            altFile: "NOVALauncher-macos.dmg", // shown as a secondary link
+            meta: "Intel · universal .app",
         },
     },
 };
@@ -85,6 +85,8 @@ const RELEASE_CONFIG = {
             const cfg = RELEASE_CONFIG.downloads[el.dataset.meta];
             if (cfg) el.textContent = `${cfg.meta} · ${ver}`;
         });
+        const qs = $("#qs-version");
+        if (qs) qs.textContent = ver;
     }
 
     function applyPlatform(platform) {
@@ -105,6 +107,10 @@ const RELEASE_CONFIG = {
 
         $$(".download-primary-nav").forEach((btn) => {
             btn.href = url;
+        });
+
+        $$("[data-foot]").forEach((a) => {
+            a.href = linkFor(a.dataset.foot) || "#download";
         });
 
         const note = $("#primary-download-note");
@@ -136,9 +142,9 @@ const RELEASE_CONFIG = {
 
         // macOS secondary .dmg link
         const macCard = $('.platform[data-platform="macos"]');
-        if (macCard && cfg.altFile && RELEASE_CONFIG.repo) {
+        if (macCard && cfg.altFile && RELEASE_CONFIG.repo && !macCard.querySelector(".plat-alt")) {
             const alt = document.createElement("span");
-            alt.className = "plat-btn";
+            alt.className = "plat-btn plat-alt";
             alt.style.fontSize = "12.5px";
             alt.textContent = `или .dmg`;
             alt.addEventListener("click", (event) => {
@@ -181,6 +187,66 @@ const RELEASE_CONFIG = {
         }
     }
 
+    /* ------------------------------------------------ screenshot gallery */
+    function initGallery() {
+        const thumbs = $$(".thumb");
+        if (!thumbs.length) return;
+        const main = $("#shot-main");
+        const caption = $("#shot-caption");
+        let index = 0;
+
+        const show = (i) => {
+            index = (i + thumbs.length) % thumbs.length;
+            const t = thumbs[index];
+            thumbs.forEach((el, n) => {
+                el.classList.toggle("active", n === index);
+                el.setAttribute("aria-selected", n === index ? "true" : "false");
+            });
+            main.src = t.dataset.shot;
+            main.dataset.zoom = t.dataset.shot;
+            main.alt = t.querySelector("span") ? t.querySelector("span").textContent : "Скриншот";
+            if (caption && t.dataset.caption) caption.textContent = t.dataset.caption;
+        };
+
+        thumbs.forEach((t, n) => t.addEventListener("click", () => show(n)));
+        const prev = $("#shot-prev");
+        const next = $("#shot-next");
+        if (prev) prev.addEventListener("click", () => show(index - 1));
+        if (next) next.addEventListener("click", () => show(index + 1));
+        document.addEventListener("keydown", (event) => {
+            if ($("#lightbox") && !$("#lightbox").hidden) return;
+            if (event.key === "ArrowLeft") show(index - 1);
+            if (event.key === "ArrowRight") show(index + 1);
+        });
+    }
+
+    /* ------------------------------------------------------------ zoom */
+    function initLightbox() {
+        const box = $("#lightbox");
+        const img = $("#lightbox-img");
+        if (!box || !img) return;
+
+        const close = () => {
+            box.hidden = true;
+            img.src = "";
+        };
+
+        $$("[data-zoom]").forEach((el) => {
+            el.addEventListener("click", () => {
+                img.src = el.dataset.zoom;
+                box.hidden = false;
+            });
+        });
+        box.addEventListener("click", (event) => {
+            if (event.target !== img) close();
+        });
+        const closeBtn = $("#lightbox-close");
+        if (closeBtn) closeBtn.addEventListener("click", close);
+        document.addEventListener("keydown", (event) => {
+            if (event.key === "Escape" && !box.hidden) close();
+        });
+    }
+
     /* ------------------------------------------------------------ init */
     function init() {
         const year = $("#year");
@@ -188,6 +254,8 @@ const RELEASE_CONFIG = {
 
         applyPlatform(detectPlatform());
         setVersionBadges();
+        initGallery();
+        initLightbox();
 
         followLatest().then(() => {
             applyPlatform(detectPlatform());

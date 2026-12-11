@@ -1,7 +1,8 @@
 name: Build all platforms
 
-# Single pipeline that builds Windows, Linux and macOS simultaneously and
-# attaches every artifact to the published GitHub release.
+# Single pipeline that builds Windows, Linux and macOS.  The release is
+# published as soon as Windows + Linux succeed; macOS is best-effort and can
+# never block it (its runner pool is prone to long queues).
 on:
   release:
     types: [published]
@@ -10,30 +11,19 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Release tag / version to build (e.g. v1.0.0)"
+        description: "Release tag / version to build (e.g. v1.0.1)"
         required: false
         default: ""
 
 env:
   PYTHON_VERSION: "3.11"
-  APP_NAME: "NOVA-Launcher"
+  APP_NAME: "NOVA Launcher"
 
 jobs:
-  build:
-    name: Build (${{ matrix.os_name }})
-    runs-on: ${{ matrix.runner }}
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - os_name: windows
-            runner: windows-latest
-          - os_name: linux
-            runner: ubuntu-latest
-          - os_name: macos
-            # Separate Intel pool: the arm64 (macos-latest) fleet repeatedly
-            # fails to lease a runner ("capacity constraints ... arm64").
-            runner: macos-15-intel
+  build-windows:
+    name: Build (windows)
+    runs-on: windows-latest
+    timeout-minutes: 30
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -44,19 +34,16 @@ jobs:
           RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
           RAW="${RAW:-${GITHUB_REF_NAME}}"
           RAW="${RAW#v}"
-          [ -z "$RAW" ] && RAW="1.0.0"
+          [ -z "$RAW" ] && RAW="1.0.1"
           echo "VERSION=$RAW" >> "$GITHUB_ENV"
           echo "Building version $RAW"
 
       - name: Set up Python
-        if: matrix.os_name != 'linux'
         uses: actions/setup-python@v5
         with:
           python-version: ${{ env.PYTHON_VERSION }}
 
-      # ---------------------------------------------------------- Windows
       - name: Install Windows toolchain
-        if: matrix.os_name == 'windows'
         shell: pwsh
         run: |
           choco install innosetup --yes --no-progress
@@ -65,7 +52,6 @@ jobs:
           pip install pythonnet clr_loader
 
       - name: Build Windows (PyInstaller + Inno Setup)
-        if: matrix.os_name == 'windows'
         shell: pwsh
         run: |
           $ErrorActionPreference = "Stop"
@@ -104,9 +90,22 @@ jobs:
           & $iscc "/DMyAppVersion=$env:VERSION" installer.iss
           if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
 
-      # ---------------------------------------------------------- Linux
+      - name: Upload Windows artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVALauncher-windows
+          path: dist/NOVALauncher-Setup.exe
+          if-no-files-found: error
+
+  build-linux:
+    name: Build (linux)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
       - name: Build Linux
-        if: matrix.os_name == 'linux'
         shell: bash
         run: |
           # python3-gi comes from apt and matches only the system interpreter,
@@ -117,80 +116,77 @@ jobs:
           chmod +x build_linux.sh
           PYTHON_BIN="$PWD/ci-venv/bin/python3" ./build_linux.sh
 
-      # ---------------------------------------------------------- macOS
+      - name: Upload Linux artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: NOVALauncher-linux
+          path: NOVALauncher-linux-x64.tar.gz
+          if-no-files-found: error
+
+  build-macos:
+    name: Build (macos)
+    # Separate Intel pool: the arm64 (macos-latest) fleet repeatedly
+    # fails to lease a runner ("capacity constraints ... arm64").
+    runs-on: macos-15-intel
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
       - name: Build macOS
-        if: matrix.os_name == 'macos'
         shell: bash
         run: |
           chmod +x build_macos.sh
           ./build_macos.sh
 
-      # ---------------------------------------------------------- upload
-      - name: Upload Windows artifact
-        if: matrix.os_name == 'windows'
-        uses: actions/upload-artifact@v4
-        with:
-          name: NOVA-Launcher-Setup-win
-          path: dist/NOVA-Launcher-Setup.exe
-          if-no-files-found: error
-
-      - name: Upload Linux artifact
-        if: matrix.os_name == 'linux'
-        uses: actions/upload-artifact@v4
-        with:
-          name: NOVA-Launcher-linux
-          path: NOVA-Launcher-linux-x64.tar.gz
-          if-no-files-found: error
-
       - name: Upload macOS artifacts
-        if: matrix.os_name == 'macos'
         uses: actions/upload-artifact@v4
         with:
-          name: NOVA-Launcher-macos
+          name: NOVALauncher-macos
           path: |
-            NOVA-Launcher-macos.zip
-            NOVA-Launcher-macos.dmg
+            NOVALauncher-macos.zip
+            NOVALauncher-macos.dmg
           if-no-files-found: warn
 
   release:
-    name: Attach to release
-    needs: build
+    name: Publish release
+    needs: [build-windows, build-linux]
     runs-on: ubuntu-latest
     permissions:
       contents: write
     steps:
-      - name: Resolve version
+      - name: Resolve tag
         shell: bash
         run: |
           RAW="${{ github.event.release.tag_name }}${{ inputs.version }}"
           RAW="${RAW:-${GITHUB_REF_NAME}}"
-          [ -z "$RAW" ] && RAW="v1.0.0"
+          [ -z "$RAW" ] && RAW="v1.0.1"
           case "$RAW" in v*) ;; *) RAW="v$RAW" ;; esac
           echo "TAG=$RAW" >> "$GITHUB_ENV"
 
-      - name: Download all artifacts
+      - name: Download build artifacts
         uses: actions/download-artifact@v4
         with:
+          pattern: NOVALauncher-*
           path: prepared
           merge-multiple: true
+          skip-empty-artifacts: true
 
-      - name: Ensure release exists
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          if ! gh release view "$TAG" >/dev/null 2>&1; then
-            gh release create "$TAG" --title "NOVA Launcher $TAG" --generate-notes
-          fi
-
-      - name: Upload release assets
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          shopt -s nullglob
-          files=(prepared/*)
-          if [ ${#files[@]} -eq 0 ]; then
-            echo "No artifacts found to upload" >&2
-            exit 1
-          fi
-          gh release upload "$TAG" "${files[@]}" --clobber
-          echo "Uploaded: ${files[*]}"
+      - name: Attach files to release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.TAG }}
+          name: NOVA Launcher ${{ env.TAG }}
+          body: "NOVA Launcher ${{ env.TAG }} — Windows, Linux и macOS."
+          generate_release_notes: true
+          files: |
+            prepared/NOVALauncher-Setup.exe
+            prepared/NOVALauncher-linux-x64.tar.gz
+            prepared/NOVALauncher-macos.zip
+            prepared/NOVALauncher-macos.dmg

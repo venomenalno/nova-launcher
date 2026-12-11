@@ -1,16 +1,16 @@
 #!/usr/bin/env bash
 # NOVA Launcher — macOS build (single code base with Windows/Linux).
-# Produces dist/NOVA-Launcher/NOVA-Launcher.app, NOVA-Launcher-macos.zip and
-# (when hdiutil is available) NOVA-Launcher-macos.dmg next to it.
+# Produces dist/NOVA Launcher/NOVA Launcher.app, NOVALauncher-macos.zip and
+# (when hdiutil is available) NOVALauncher-macos.dmg next to it.
 #
 # pywebview uses the native Cocoa / WKWebView backend on macOS; the required
 # pyobjc bridges are pulled in automatically by the pywebview macOS wheel.
 set -euo pipefail
 cd "$(dirname "$0")"
 
-APP_NAME="NOVA-Launcher"
-OUT_ZIP="${APP_NAME}-macos.zip"
-OUT_DMG="${APP_NAME}-macos.dmg"
+APP_NAME="NOVA Launcher"
+OUT_ZIP="NOVALauncher-macos.zip"
+OUT_DMG="NOVALauncher-macos.dmg"
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 
 # ------------------------------------------------------------- python deps

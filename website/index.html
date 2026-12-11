@@ -9,23 +9,24 @@
     <meta property="og:title" content="NOVA Launcher — Minecraft лаунчер" />
     <meta property="og:description" content="Единый лаунчер Minecraft для Windows, Linux и macOS: сборки, моды, OptiFine, скины, серверы и друзья." />
     <meta property="og:type" content="website" />
-    <meta property="og:image" content="assets/nova-icon.png" />
-    <link rel="icon" type="image/png" href="assets/nova-icon.png" />
+    <meta property="og:image" content="assets/logo.png" />
+    <link rel="icon" type="image/png" href="assets/logo.png" />
+    <link rel="apple-touch-icon" href="assets/logo.png" />
     <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-    <div class="bg-glow" aria-hidden="true"></div>
+    <div class="bg-aurora" aria-hidden="true"></div>
 
     <header class="site-header">
         <div class="wrap header-inner">
             <a class="brand" href="#top">
-                <img src="assets/nova-icon.png" alt="" width="34" height="34" />
+                <img src="assets/logo.png" alt="NOVA Launcher" width="38" height="38" />
                 <span>NOVA <b>Launcher</b></span>
             </a>
             <nav class="nav" aria-label="Основная навигация">
                 <a href="#features">Возможности</a>
+                <a href="#gallery">Скриншоты</a>
                 <a href="#platforms">Платформы</a>
-                <a href="#download">Скачать</a>
                 <a href="#faq">FAQ</a>
             </nav>
             <a class="btn btn-primary btn-sm download-primary-nav" href="#download">Скачать</a>
@@ -49,27 +50,14 @@
                         <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" d="M12 3v10.2l3.6-3.6 1.4 1.4L12 17l-5-5.9 1.4-1.4L12 13.2V3zM5 19h14v2H5z"/></svg>
                         <span id="primary-download-label">Скачать для Windows</span>
                     </a>
-                    <a class="btn btn-ghost btn-lg" href="#features">Смотреть возможности</a>
+                    <a class="btn btn-ghost btn-lg" href="#gallery">Смотреть интерфейс</a>
                 </div>
                 <p class="hero-note" id="primary-download-note">Определяем вашу систему…</p>
             </div>
-            <div class="hero-card" aria-hidden="true">
-                <div class="mock">
-                    <div class="mock-bar"><i></i><i></i><i></i></div>
-                    <div class="mock-body">
-                        <div class="mock-side"><span class="on"></span><span></span><span></span><span></span></div>
-                        <div class="mock-main">
-                            <div class="mock-title"></div>
-                            <div class="mock-grid">
-                                <div class="mock-tile"></div>
-                                <div class="mock-tile"></div>
-                                <div class="mock-tile"></div>
-                                <div class="mock-tile wide"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+            <figure class="hero-shot" id="hero-shot">
+                <img src="screenshots/home.png" alt="Главный экран NOVA Launcher со сборками и фоном" data-zoom="screenshots/home.png" loading="eager" />
+                <figcaption>Главная — избранные сборки и фон прямо в лаунчере</figcaption>
+            </figure>
         </section>
 
         <!-- Features -->
@@ -95,7 +83,7 @@
                 <article class="card">
                     <div class="ico">🌐</div>
                     <h3>Свои серверы</h3>
-                    <p>Поднимайте сервер и открывайте доступ друзьям через туннель Playit — без белого списка IP и роутера.</p>
+                    <p>Поднимайте сервер и открывайте доступ друзьям через туннель Playit или Pinggy — без белого списка IP и роутера.</p>
                 </article>
                 <article class="card">
                     <div class="ico">🤝</div>
@@ -105,9 +93,35 @@
                 <article class="card">
                     <div class="ico">🖥️</div>
                     <h3>Единая кодовая база</h3>
-                    <p>Нативные сборки для Windows, Linux и macOS из одного проекта. Настройки и миры — рядом с программой.</p>
+                    <p>Сборки для Windows, Linux и macOS из одного проекта. Настройки и миры — рядом с программой.</p>
                 </article>
             </div>
+        </section>
+
+        <!-- Screenshots gallery -->
+        <section class="wrap section" id="gallery">
+            <h2 class="section-title">Интерфейс лаунчера</h2>
+            <p class="section-sub">Реальные экраны приложения. Кликните по снимку, чтобы увеличить.</p>
+            <div class="viewer glass">
+                <button class="viewer-arrow prev" id="shot-prev" aria-label="Предыдущий скриншот">‹</button>
+                <img id="shot-main" class="viewer-img" src="screenshots/home.png" alt="Скриншот NOVA Launcher" data-zoom="screenshots/home.png" />
+                <button class="viewer-arrow next" id="shot-next" aria-label="Следующий скриншот">›</button>
+            </div>
+            <div class="thumbs" role="tablist" aria-label="Скриншоты">
+                <button class="thumb active" data-shot="screenshots/home.png" data-caption="Главная — избранные сборки и фон прямо в лаунчере" role="tab" aria-selected="true">
+                    <img src="screenshots/home.png" alt="Главная" loading="lazy" /><span>Главная</span>
+                </button>
+                <button class="thumb" data-shot="screenshots/mods.png" data-caption="Моды — готовые сборки и библиотека модов" role="tab" aria-selected="false">
+                    <img src="screenshots/mods.png" alt="Моды" loading="lazy" /><span>Моды и сборки</span>
+                </button>
+                <button class="thumb" data-shot="screenshots/friends.png" data-caption="Друзья и чат — общий мессенджер прямо в лаунчере" role="tab" aria-selected="false">
+                    <img src="screenshots/friends.png" alt="Друзья и чат" loading="lazy" /><span>Друзья и чат</span>
+                </button>
+                <button class="thumb" data-shot="screenshots/server.png" data-caption="Сервер — запуск в один клик и туннель для друзей" role="tab" aria-selected="false">
+                    <img src="screenshots/server.png" alt="Сервер" loading="lazy" /><span>Сервер</span>
+                </button>
+            </div>
+            <p class="viewer-caption" id="shot-caption">Главная — избранные сборки и фон прямо в лаунчере</p>
         </section>
 
         <!-- Platforms -->
@@ -130,68 +144,108 @@
                 <a class="platform" data-platform="macos" href="#download">
                     <svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path fill="currentColor" d="M16.4 12.6c0-2.2 1.8-3.3 1.9-3.4-1-1.5-2.6-1.7-3.2-1.7-1.4-.1-2.6.8-3.3.8-.7 0-1.7-.8-2.8-.8-1.5 0-2.8.8-3.6 2.2-1.5 2.7-.4 6.6 1.1 8.8.7 1 1.6 2.3 2.7 2.2 1.1 0 1.5-.7 2.8-.7s1.6.7 2.7.7c1.1 0 1.8-1 2.5-2.1.8-1.2 1.1-2.4 1.1-2.4-.1 0-2.1-.8-2.1-3.4zM14.3 5.8c.6-.7 1-1.7.9-2.8-.8 0-1.9.6-2.5 1.3-.5.6-1 1.6-.9 2.7.9.1 1.9-.5 2.5-1.2z"/></svg>
                     <h4>macOS</h4>
-                    <p class="plat-meta" data-meta="macos">Apple silicon / Intel · .app</p>
+                    <p class="plat-meta" data-meta="macos">Intel · universal .app</p>
                     <span class="plat-btn">Скачать .zip</span>
                 </a>
             </div>
             <p class="plat-hint" id="platform-hint"></p>
         </section>
 
-        <!-- Download / requirements -->
-        <section class="wrap section" id="download">
-            <div class="download-panel">
-                <div class="dp-left">
-                    <h2>Готовы начать?</h2>
-                    <p>Скачайте установщик, распакуйте в папку без кириллицы и запустите. Первый вход создаст ваш личный код друга автоматически.</p>
-                    <a id="primary-download-2" class="btn btn-primary btn-lg" href="#download" data-platform="auto">Скачать NOVA Launcher</a>
+        <!-- FAQ + quick start -->
+        <section class="wrap section" id="faq">
+            <h2 class="section-title">Частые вопросы</h2>
+            <div class="faq-grid">
+                <div class="faq-col">
+                    <details>
+                        <summary>Лаунчер платный?</summary>
+                        <p>NOVA Launcher распространяется бесплатно. Для игры по лицензионной учётной записи нужен приобретённый аккаунт Minecraft.</p>
+                    </details>
+                    <details>
+                        <summary>Где хранятся настройки и миры?</summary>
+                        <p>Рядом с самим лаунчером: папка <code>.minecraft</code> и файл <code>config.json</code>. Можно выбрать любой диск для игровых данных.</p>
+                    </details>
+                    <details>
+                        <summary>Как играть с друзьями без публичного IP?</summary>
+                        <p>Поднимите сервер в лаунчере и включите туннель Playit или Pinggy — друзья подключатся по выданному адресу, настройки роутера не нужны.</p>
+                    </details>
+                    <details>
+                        <summary>Есть ли поддержка модов и OptiFine?</summary>
+                        <p>Да. Ядро Fabric, Quilt или Forge, OptiFine и шейдеры устанавливаются автоматически вместе со сборкой.</p>
+                    </details>
+                    <details>
+                        <summary>Что нужно для запуска на Linux?</summary>
+                        <p>Дистрибутивы на базе Debian/Ubuntu: пакеты <code>python3-gi</code> и <code>gir1.2-webkit2-4.1</code>. Распакуйте архив и запустите бинарник из папки.</p>
+                    </details>
+                    <details>
+                        <summary>Почему macOS-версия запускается через Rosetta?</summary>
+                        <p>Текущая сборка готовится на Intel-раннере и работает на всех Mac: на Apple Silicon — через встроенный Rosetta 2. Нативная arm64-сборка появится, когда GitHub освободит macOS-пул.</p>
+                    </details>
                 </div>
+                <aside class="quickstart glass" id="download">
+                    <h3>Быстрый старт</h3>
+                    <ol>
+                        <li>Скачайте лаунчер под свою систему.</li>
+                        <li>Установите (Windows) или распакуйте в папку без кириллицы.</li>
+                        <li>Добавьте аккаунт и версию — играйте.</li>
+                    </ol>
+                    <a id="primary-download-2" class="btn btn-primary btn-lg" href="#download" data-platform="auto">Скачать NOVA Launcher</a>
+                    <p class="qs-note">Версия <b id="qs-version">v1.0.1</b> · без рекламы и подписок</p>
+                </aside>
+            </div>
+        </section>
+
+        <!-- Final CTA -->
+        <section class="wrap section">
+            <div class="cta-banner">
+                <div class="cta-glow" aria-hidden="true"></div>
+                <h2>Готовы начать?</h2>
+                <p>Скачайте NOVA Launcher один раз — версии, моды, друзья и свои серверы уже внутри.</p>
+                <a class="btn btn-light btn-lg download-primary-nav" href="#download">Скачать для своей системы</a>
                 <ul class="req">
                     <li><b>Java</b> — нужна для Minecraft; лаунчер подскажет установку.</li>
-                    <li><b>Windows</b> — .NET Framework 4.8 для окна лаунчера.</li>
+                    <li><b>Windows</b> — Windows 10 / 11 x64.</li>
                     <li><b>Linux</b> — <code>python3-gi</code> и <code>gir1.2-webkit2-4.1</code>.</li>
                     <li><b>macOS</b> — macOS 11 и новее.</li>
                 </ul>
             </div>
         </section>
-
-        <!-- FAQ -->
-        <section class="wrap section" id="faq">
-            <h2 class="section-title">Частые вопросы</h2>
-            <div class="faq">
-                <details>
-                    <summary>Лаунчер платный?</summary>
-                    <p>NOVA Launcher распространяется бесплатно. Для игры в Minecraft по лицензионной учётной записи нужен приобретённый аккаунт Mojang/Microsoft.</p>
-                </details>
-                <details>
-                    <summary>Где хранятся настройки и миры?</summary>
-                    <p>Рядом с самим лаунчером: папка <code>.minecraft</code> и файл <code>config.json</code>. Можно выбрать любой диск для игровых данных.</p>
-                </details>
-                <details>
-                    <summary>Как играть с друзьями без публичного IP?</summary>
-                    <p>Поднимите сервер в лаунчере и включите туннель Playit — друзья подключатся по выданному адресу, настройки роутера не нужны.</p>
-                </details>
-                <details>
-                    <summary>Есть ли поддержка модов и OptiFine?</summary>
-                    <p>Да. Ставьте ядро Fabric, Quilt или Forge, OptiFine и шейдеры устанавливаются автоматически вместе со сборкой.</p>
-                </details>
-            </div>
-        </section>
     </main>
 
     <footer class="site-footer">
-        <div class="wrap footer-inner">
-            <div class="brand">
-                <img src="assets/nova-icon.png" alt="" width="28" height="28" />
-                <span>NOVA <b>Launcher</b></span>
+        <div class="wrap footer-grid">
+            <div class="foot-brand">
+                <a class="brand" href="#top">
+                    <img src="assets/logo.png" alt="NOVA Launcher" width="34" height="34" />
+                    <span>NOVA <b>Launcher</b></span>
+                </a>
+                <p class="foot-desc">Современный кроссплатформенный лаунчер Minecraft: сборки, моды, скины, серверы и друзья в одном окне.</p>
+                <p class="foot-disclaimer">NOVA Launcher не является официальным продуктом Mojang Studios или Microsoft.</p>
             </div>
-            <p class="copy">© <span id="year">2026</span> NOVA Launcher. Сделано для игроков Minecraft.</p>
-            <nav class="foot-nav">
+            <nav class="foot-col" aria-label="Скачать">
+                <h4>Скачать</h4>
+                <a href="#download" data-foot="windows">Windows (setup.exe)</a>
+                <a href="#download" data-foot="linux">Linux (tar.gz)</a>
+                <a href="#download" data-foot="macos">macOS (zip)</a>
+                <a href="https://github.com/venomenalno/nova-launcher/releases" rel="noopener">Все релизы</a>
+            </nav>
+            <nav class="foot-col" aria-label="Проект">
+                <h4>Проект</h4>
                 <a href="#features">Возможности</a>
-                <a href="#download">Скачать</a>
+                <a href="#gallery">Скриншоты</a>
                 <a href="#faq">FAQ</a>
+                <a href="https://github.com/venomenalno/nova-launcher" rel="noopener">GitHub</a>
             </nav>
         </div>
+        <div class="wrap foot-bottom">
+            <p>© <span id="year">2026</span> NOVA Launcher. Сделано для игроков Minecraft.</p>
+        </div>
     </footer>
+
+    <!-- Lightbox -->
+    <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Увеличенный скриншот" hidden>
+        <button class="lightbox-close" id="lightbox-close" aria-label="Закрыть">×</button>
+        <img id="lightbox-img" src="" alt="Скриншот NOVA Launcher (увеличено)" />
+    </div>
 
     <script src="app.js"></script>
 </body>

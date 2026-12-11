@@ -221,7 +221,7 @@ def posix_default_game_dir() -> Path:
 
 
 # The user asked for the game to live on D:.  Keep the default stable even if
-# the built executable is inside dist\NOVA-Launcher\.
+# the built executable is inside dist\NOVA Launcher\.
 def default_game_dir() -> Path:
     from .minecraft import IS_WINDOWS
 

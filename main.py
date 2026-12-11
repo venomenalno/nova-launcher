@@ -90,7 +90,7 @@ def main() -> int:
     except Exception as exc:
         logger.exception("Критическая ошибка")
         if getattr(sys, "frozen", False):
-            fallback = "Резервный интерфейс: запустите NOVA-Launcher.exe --tk"
+            fallback = "Резервный интерфейс: запустите «NOVA Launcher.exe» --tk"
         else:
             fallback = "Резервный интерфейс: python main.py --tk"
         message_box(

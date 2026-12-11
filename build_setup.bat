@@ -4,8 +4,8 @@ cd /d "%~dp0"
 
 set "ROOT=%~dp0"
 set "PYTHON=%ROOT%.venv\Scripts\python.exe"
-set "DIST_DIR=%ROOT%dist\NOVA-Launcher"
-set "SETUP_EXE=%ROOT%dist\NOVA-Launcher-Setup.exe"
+set "DIST_DIR=%ROOT%dist\NOVA Launcher"
+set "SETUP_EXE=%ROOT%dist\NOVALauncher-Setup.exe"
 set "PERSONAL_CFG=%ROOT%build\setup-personal-config.json"
 set "APP_VERSION=1.0.0"
 set "PF86=%ProgramFiles(x86)%"
@@ -28,8 +28,8 @@ if not "%BUILD_RC%"=="0" (
     echo [ERROR] build.bat failed with code %BUILD_RC%.
     goto :restore_fail
 )
-if not exist "%DIST_DIR%\NOVA-Launcher.exe" (
-    echo [ERROR] %DIST_DIR%\NOVA-Launcher.exe was not produced.
+if not exist "%DIST_DIR%\NOVA Launcher.exe" (
+    echo [ERROR] %DIST_DIR%\NOVA Launcher.exe was not produced.
     goto :restore_fail
 )
 
@@ -54,7 +54,7 @@ if not defined ISCC (
 )
 echo Using: %ISCC%
 
-echo === [5/6] Compiling dist\NOVA-Launcher-Setup.exe ===
+echo === [5/6] Compiling dist\NOVALauncher-Setup.exe ===
 rem Inno Setup reads scripts without a BOM as ANSI -> add a UTF-8 BOM (Cyrillic text).
 powershell -NoProfile -ExecutionPolicy Bypass -Command "foreach($f in 'installer.iss','legal_notice.txt'){ $p=Join-Path $pwd.Path $f; $t=[IO.File]::ReadAllText($p,[Text.Encoding]::UTF8); [IO.File]::WriteAllText($p,$t,(New-Object Text.UTF8Encoding($true))) }"
 if exist "%SETUP_EXE%" del /q "%SETUP_EXE%"
@@ -79,8 +79,8 @@ call :restore_config
 echo.
 echo ============================================================
 echo  Installer:       %SETUP_EXE%
-echo  Friends archive: %ROOT%dist\NOVA-Launcher-friends.zip
-echo  Your personal config.json was restored in dist\NOVA-Launcher.
+echo  Friends archive: %ROOT%dist\NOVALauncher-friends.zip
+echo  Your personal config.json was restored in dist\NOVA Launcher.
 echo ============================================================
 if not defined NOVA_CI pause
 exit /b 0
