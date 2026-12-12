@@ -53,6 +53,7 @@ class Friend:
     server_address: str = ""
     server_port: int = 0
     server_version: str = ""
+    avatar_url: str = ""
 
     @classmethod
     def from_payload(cls, data: dict[str, Any]) -> "Friend":
@@ -64,6 +65,9 @@ class Friend:
         status = str(data.get("status") or "offline")
         if status not in STATUS_LABELS:
             status = "offline"
+        avatar = str(data.get("avatar_url") or "").strip()
+        if not avatar.startswith("data:image/") or len(avatar) > 200_000:
+            avatar = ""
         return cls(
             id=str(data.get("id") or ""),
             nickname=str(data.get("nickname") or "Player"),
@@ -74,6 +78,7 @@ class Friend:
             server_address=str(data.get("server_address") or ""),
             server_port=max(0, min(65535, port)),
             server_version=str(data.get("server_version") or ""),
+            avatar_url=avatar,
         )
 
     @property
@@ -482,6 +487,17 @@ class FriendsService:
             nickname=str(profile.get("nickname") or nickname),
             friend_code=str(profile.get("friend_code") or self.friend_code),
         )
+
+    def set_avatar(self, avatar_url: str = "") -> str:
+        """Publish (or clear) the picture friends see in the list and in chat."""
+        avatar = str(avatar_url or "").strip()
+        if avatar and (not avatar.startswith("data:image/") or len(avatar) > 200_000):
+            raise FriendsError("Подойдёт изображение PNG, JPG или WEBP.")
+        data = self._rpc(
+            "nova_set_avatar",
+            {**self._identity_payload(), "p_avatar_url": avatar},
+        )
+        return str(data.get("avatar_url") or avatar) if isinstance(data, dict) else avatar
 
     def search(self, query: str) -> list[UserSearchResult]:
         query = (query or "").strip()

@@ -318,7 +318,8 @@ as $$
         'skin_model', p.skin_model,
         'skin_base64', p.skin_base64,
         'theme', p.theme,
-        'custom_theme', p.custom_theme
+        'custom_theme', p.custom_theme,
+        'avatar_url', p.avatar_url
     );
 $$;
 
@@ -382,6 +383,237 @@ $$;
 
 revoke all on function public.nova_save_appearance(uuid, text, text, text, text, text, text, jsonb) from public;
 grant execute on function public.nova_save_appearance(uuid, text, text, text, text, text, text, jsonb) to anon, authenticated;
+
+-- ------------------------------------------------- own profile picture -----
+-- A custom avatar is a compact 128x128 image sent as a data URL.  It is stored
+-- on the profile and travels back inside every friend object of nova_sync, so
+-- the list and the chat show it without another request.
+alter table public.nova_profiles
+    add column if not exists avatar_url text not null default '';
+
+create or replace function public.nova_set_avatar(
+    p_id uuid,
+    p_secret text,
+    p_avatar_url text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    v_hash text := encode(digest(coalesce(p_secret, ''), 'sha256'), 'hex');
+    v_avatar text := btrim(coalesce(p_avatar_url, ''));
+begin
+    if p_id is null then
+        return jsonb_build_object('ok', false, 'error', 'unauthorized');
+    end if;
+
+    -- Only a small inline image may be stored: an arbitrary string here would
+    -- let one client poison every friend's interface with a huge payload.
+    if v_avatar <> '' and (v_avatar !~ '^data:image/(png|jpeg|webp);base64,' or length(v_avatar) > 200000) then
+        return jsonb_build_object('ok', false, 'error', 'invalid_avatar');
+    end if;
+
+    if not exists (
+        select 1 from public.nova_profiles
+        where id = p_id and secret_hash = v_hash
+    ) then
+        return jsonb_build_object('ok', false, 'error', 'bad_secret');
+    end if;
+
+    update public.nova_profiles
+    set avatar_url = v_avatar,
+        last_seen = now()
+    where id = p_id;
+
+    return jsonb_build_object('ok', true, 'avatar_url', v_avatar);
+end;
+$$;
+
+revoke all on function public.nova_set_avatar(uuid, text, text) from public;
+grant execute on function public.nova_set_avatar(uuid, text, text) to anon, authenticated;
+
+-- Same nine arguments as supabase_schema.sql created, so older launchers keep
+-- working; the friend snapshot additionally carries the avatar.
+create or replace function public.nova_sync(
+    p_id uuid,
+    p_secret text,
+    p_friend_code text,
+    p_nickname text,
+    p_status text,
+    p_game_version text default '',
+    p_server_address text default '',
+    p_server_port integer default null,
+    p_server_version text default ''
+)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+declare
+    v_hash text := encode(digest(coalesce(p_secret, ''), 'sha256'), 'hex');
+    v_nick text := btrim(coalesce(p_nickname, ''));
+    v_code text := upper(regexp_replace(coalesce(p_friend_code, ''), '[^A-Za-z0-9]', '', 'g'));
+    v_status text := lower(coalesce(p_status, 'online'));
+    v_address text;
+    v_port integer;
+    v_sver text;
+    v_friends jsonb;
+    v_requests jsonb;
+begin
+    if p_id is null then
+        return jsonb_build_object('ok', false, 'error', 'unauthorized');
+    end if;
+
+    if v_nick !~ '^[A-Za-z0-9_]{3,16}$' then
+        return jsonb_build_object('ok', false, 'error', 'invalid_nickname');
+    end if;
+
+    if v_status not in ('online', 'playing', 'hosting', 'offline') then
+        v_status := 'online';
+    end if;
+
+    if v_status = 'hosting' then
+        v_address := btrim(coalesce(p_server_address, ''));
+        v_port := p_server_port;
+        v_sver := btrim(coalesce(p_server_version, ''));
+        if v_port is null or v_port < 1 or v_port > 65535 then
+            v_port := null;
+        end if;
+    else
+        v_address := '';
+        v_port := null;
+        v_sver := '';
+    end if;
+
+    if exists (select 1 from public.nova_profiles where id = p_id) then
+        if not exists (
+            select 1 from public.nova_profiles
+            where id = p_id and secret_hash = v_hash
+        ) then
+            return jsonb_build_object('ok', false, 'error', 'bad_secret');
+        end if;
+
+        if exists (
+            select 1 from public.nova_profiles
+            where lower(nickname) = lower(v_nick) and id <> p_id
+        ) then
+            return jsonb_build_object('ok', false, 'error', 'nickname_taken');
+        end if;
+
+        if v_code = '' then
+            select friend_code into v_code from public.nova_profiles where id = p_id;
+        end if;
+
+        if exists (
+            select 1 from public.nova_profiles
+            where friend_code = v_code and id <> p_id
+        ) then
+            return jsonb_build_object('ok', false, 'error', 'code_taken');
+        end if;
+
+        update public.nova_profiles
+        set nickname       = v_nick,
+            friend_code    = v_code,
+            status         = v_status,
+            game_version   = btrim(coalesce(p_game_version, '')),
+            server_address = v_address,
+            server_port    = v_port,
+            server_version = v_sver,
+            last_seen      = now()
+        where id = p_id;
+    else
+        if v_code !~ '^[A-Z0-9]{6,12}$' then
+            return jsonb_build_object('ok', false, 'error', 'code_taken');
+        end if;
+
+        if exists (select 1 from public.nova_profiles where lower(nickname) = lower(v_nick)) then
+            return jsonb_build_object('ok', false, 'error', 'nickname_taken');
+        end if;
+
+        if exists (select 1 from public.nova_profiles where friend_code = v_code) then
+            return jsonb_build_object('ok', false, 'error', 'code_taken');
+        end if;
+
+        begin
+            insert into public.nova_profiles (
+                id, friend_code, nickname, secret_hash, status,
+                game_version, server_address, server_port, server_version, last_seen
+            ) values (
+                p_id, v_code, v_nick, v_hash, v_status,
+                btrim(coalesce(p_game_version, '')), v_address, v_port, v_sver, now()
+            );
+        exception when unique_violation then
+            return jsonb_build_object('ok', false, 'error', 'code_taken');
+        end;
+    end if;
+
+    select coalesce(jsonb_agg(item order by (item->>'status' = 'offline'), lower(item->>'nickname')), '[]'::jsonb)
+    into v_friends
+    from (
+        select jsonb_build_object(
+            'id', p.id,
+            'nickname', p.nickname,
+            'friend_code', p.friend_code,
+            'status', case
+                when p.last_seen < now() - interval '45 seconds' then 'offline'
+                else p.status
+            end,
+            'last_seen', p.last_seen,
+            'game_version', p.game_version,
+            'server_address', p.server_address,
+            'server_port', p.server_port,
+            'server_version', p.server_version,
+            'avatar_url', p.avatar_url
+        ) as item
+        from (
+            -- Friendship must read the same on both sides. Older builds that
+            -- accepted a request with a one-way insert left rows in a single
+            -- direction, so a friend list built only from user_id lost them.
+            select f.friend_id as friend_id
+            from public.nova_friends f
+            where f.user_id = p_id
+            union
+            select f.user_id as friend_id
+            from public.nova_friends f
+            where f.friend_id = p_id
+        ) fr
+        join public.nova_profiles p on p.id = fr.friend_id
+        where fr.friend_id <> p_id
+    ) s;
+
+    select coalesce(jsonb_agg(item order by created_at), '[]'::jsonb)
+    into v_requests
+    from (
+        select r.created_at, jsonb_build_object(
+            'id', p.id,
+            'nickname', p.nickname,
+            'friend_code', p.friend_code,
+            'created_at', r.created_at
+        ) as item
+        from public.nova_friend_requests r
+        join public.nova_profiles p on p.id = r.from_id
+        where r.to_id = p_id
+    ) q;
+
+    return jsonb_build_object(
+        'ok', true,
+        'profile', jsonb_build_object(
+            'id', p_id,
+            'nickname', v_nick,
+            'friend_code', v_code
+        ),
+        'friends', v_friends,
+        'requests', v_requests
+    );
+end;
+$$;
+
+revoke all on function public.nova_sync(uuid, text, text, text, text, text, text, integer, text) from public;
+grant execute on function public.nova_sync(uuid, text, text, text, text, text, text, integer, text)
+    to anon, authenticated;
 
 -- Which profile (if any) is linked to the caller's Supabase Auth user?
 create or replace function public.nova_auth_profile()

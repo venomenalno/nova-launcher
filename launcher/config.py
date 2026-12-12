@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.0.2"
+APP_VERSION = "1.0.3"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -294,6 +294,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "nickname": "",
         "model": "classic",
     },
+    # Custom profile picture: a 128x128 JPEG/WebP data URL produced by the UI,
+    # shown instead of the skin head and published to friends.
+    "custom_avatar": "",
     # Concrete builds: "vanilla:1.21.1", "fabric:fabric-loader-...-1.21.1".
     "version_favorites": [],
     # User builds (profiles): isolated mods, playtime and cover art.
@@ -623,6 +626,17 @@ def _clean_builds(value: Any) -> list[dict[str, Any]]:
     return result
 
 
+def _clean_avatar(value: Any) -> str:
+    """Keep only a compact image data URL; anything else falls back to the skin."""
+    raw = str(value or "").strip()
+    if not raw.startswith("data:image/"):
+        return ""
+    head, _, payload = raw.partition(",")
+    if not payload or len(raw) > 200_000 or len(head) > 64:
+        return ""
+    return raw
+
+
 class Config:
     def __init__(self, data: dict[str, Any]):
         self.data = data
@@ -755,6 +769,8 @@ class Config:
             "nickname": str(applied.get("nickname") or "").strip()[:16],
             "model": "slim" if str(applied.get("model") or "").lower() == "slim" else "classic",
         } if applied_id else dict(DEFAULT_CONFIG["applied_skin"])
+
+        self.data["custom_avatar"] = _clean_avatar(self.data.get("custom_avatar"))
 
         # Old configs (and hand-edited files) may have empty fields.  Fall back
         # to the built-in shared project so friends connect without setup.
@@ -1044,6 +1060,14 @@ class Config:
             "nickname": str(data.get("nickname") or "").strip()[:16],
             "model": "slim" if str(data.get("model") or "").lower() == "slim" else "classic",
         } if skin_id else dict(DEFAULT_CONFIG["applied_skin"])
+
+    @property
+    def custom_avatar(self) -> str:
+        return _clean_avatar(self.data.get("custom_avatar"))
+
+    @custom_avatar.setter
+    def custom_avatar(self, value: str) -> None:
+        self.data["custom_avatar"] = _clean_avatar(value)
 
     # ----------------------------------------------------------- versions
     @property

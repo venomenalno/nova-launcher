@@ -862,6 +862,9 @@ class NovaBridge:
         )
 
     def _avatar_data_url(self) -> str:
+        custom = self.config.custom_avatar
+        if custom:
+            return custom
         try:
             own = self.skins_service.own_skin()
             if not (own and own.png):
@@ -881,6 +884,46 @@ class NovaBridge:
             logger.debug("Не удалось собрать аватар скина", exc_info=True)
         return ""
 
+    def set_avatar(self, value: str) -> dict[str, Any]:
+        """Save the user's own picture (a compact data URL) and share it."""
+        with self._lock:
+            self.config.custom_avatar = str(value or "").strip()
+            if not self.config.custom_avatar:
+                return self._fail("Подойдёт изображение PNG, JPG или WEBP.")
+        self._save()
+        return self._publish_avatar()
+
+    def reset_avatar(self) -> dict[str, Any]:
+        """Drop the custom picture and go back to the skin head."""
+        with self._lock:
+            self.config.custom_avatar = ""
+        self._save()
+        return self._publish_avatar(head=True)
+
+    def _publish_avatar(self, head: bool = False) -> dict[str, Any]:
+        """Push the picture into nova_profiles so friends see it right away."""
+        avatar = "" if head else self.config.custom_avatar
+        cloud_error = ""
+        if self.friends.configured:
+            try:
+                self.friends.set_avatar(avatar)
+            except FriendsError as exc:
+                cloud_error = str(exc)
+                logger.warning("Аватарка не отправлена в облако: %s", cloud_error)
+            except Exception as exc:
+                cloud_error = friendly_error(exc)
+                logger.warning("Аватарка не отправлена в облако", exc_info=True)
+        self._refresh_friends_async(force=True)
+        if head:
+            self._set_status(
+                "Вернули голову скина", "Профиль снова показывается по скину.", "success"
+            )
+            return self._ok(avatar=self._avatar_data_url(), custom=False, cloud_error=cloud_error)
+        self._set_status(
+            "Аватарка обновлена", "Друзья увидят её в списке и в чате.", "success"
+        )
+        return self._ok(avatar=avatar, custom=True, cloud_error=cloud_error)
+
     # -------------------------------------------------------------- bootstrap
 
     def bootstrap(self) -> dict[str, Any]:
@@ -895,6 +938,7 @@ class NovaBridge:
                 "history": self.config.nickname_history,
                 "bound": self.config.account_nicknames,
                 "avatar": self._avatar_data_url(),
+                "custom_avatar": self.config.custom_avatar,
             },
             profile=self._profile_dict(self._selected_profile),
             active_build_id=self.config.active_build_id,
@@ -2159,23 +2203,33 @@ class NovaBridge:
         return self._ok(started=True)
 
     def cancel_download(self) -> dict[str, Any]:
-        """Abort the download running in the background task thread."""
+        """Abort the running download and release the busy flags at once.
+
+        The flags are cleared here instead of waiting for the worker thread to
+        notice: the UI hides the progress bar on the same click, and a late
+        worker only reports the already-cancelled download.
+        """
         with self._lock:
             content_only = bool(self._mods_busy) and not self._busy
             kind = self._task
-        if content_only:
-            # Content installs run on the API thread, so they use their own flag.
-            self._content_cancel.set()
-            self.reporter.request_cancel()
-            self._set_status("Отмена…", "Установка контента прерывается…", "busy")
-            return self._ok(cancel_requested=True)
-        if not self._busy:
+            busy = bool(self._busy)
+        if not busy and not content_only:
             return self._fail("Сейчас ничего не загружается.")
-        if kind not in self.CANCELLABLE_TASKS:
+        if busy and kind not in self.CANCELLABLE_TASKS:
             return self._fail("Эту задачу нельзя отменить.")
+        self._content_cancel.set()
         self.reporter.request_cancel()
-        self._set_status("Отмена…", "Загрузка прерывается…", "busy")
-        return self._ok(cancel_requested=True)
+        if content_only:
+            with self._lock:
+                self._mods_busy = False
+        else:
+            with self._lock:
+                self._busy = False
+                self._task = ""
+        self._download_finish("cancelled", "Загрузка отменена.")
+        self._set_status("Загрузка отменена", "Можно запустить или установить что-нибудь снова.", "idle")
+        self._emit(kind or "content", True, "Загрузка отменена", {"cancelled": True})
+        return self._ok(cancel_requested=True, cancelled=True)
 
     def _on_task_ok(self, kind: str, result: Any) -> None:
         if kind == "install":
@@ -2383,6 +2437,7 @@ class NovaBridge:
             "server_port": friend.server_port,
             "server_version": friend.server_version,
             "friend_code": friend.friend_code,
+            "avatar_url": friend.avatar_url,
             "last_seen": friend.last_seen,
         }
 
@@ -2499,6 +2554,11 @@ class NovaBridge:
         timer.start()
 
     def _apply_cloud_appearance(self, result: dict[str, Any]) -> None:
+        cloud_avatar = str(result.get("avatar_url") or "").strip()
+        if cloud_avatar and cloud_avatar != self.config.custom_avatar:
+            with self._lock:
+                self.config.custom_avatar = cloud_avatar
+            self._save()
         skin_id = str(result.get("skin_id") or "").strip()
         encoded = str(result.get("skin_base64") or "")
         if not skin_id or not encoded:
@@ -4270,6 +4330,9 @@ class NovaBridge:
                 logger.warning("Файл сборки %s не скачан: %s", title, exc)
                 self._download_finish("error", "Не удалось скачать сборку Modrinth.")
                 return self._fail("Не удалось скачать сборку Modrinth. Проверьте интернет.")
+            except DownloadCancelled:
+                self._download_finish("cancelled", "Загрузка отменена.")
+                return self._fail("Загрузка отменена.")
             self._download_finish("done", "Архив сборки скачан.")
             try:
                 index = modpack_catalog.read_mrpack_index(archive)
@@ -5311,6 +5374,11 @@ class NovaBridge:
             except Exception:
                 logger.debug("Не удалось собрать аватар друга %s", skin.nickname, exc_info=True)
         with self._lock:
+            # Своя картинка друга важнее головы скина: она и есть его профиль.
+            snapshot = self._friends_snapshot
+            for friend in (snapshot.friends if snapshot else []):
+                if friend.nickname and getattr(friend, "avatar_url", ""):
+                    heads[friend.nickname] = friend.avatar_url
             self._friend_heads = heads
             self._friend_heads_at = time.time()
 

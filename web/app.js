@@ -31,6 +31,8 @@
         busy: false,
         gameRunning: false,
         task: '',
+        cancellable: false,
+        cancelHoldUntil: 0,
         lastEventId: 0,
         account: { nickname: 'Player', history: [], bound: [], avatar: '' },
         profile: null,
@@ -583,6 +585,10 @@
         $('#btn-cancel-task-version').addEventListener('click', onCancelTask);
         $('#btn-server-action').addEventListener('click', onServerAction);
         if ($('#btn-server-tunnel')) $('#btn-server-tunnel').addEventListener('click', onServerTunnelRestart);
+        if ($('#btn-refresh-server')) $('#btn-refresh-server').addEventListener('click', refreshServer);
+        if ($('#btn-avatar-change')) $('#btn-avatar-change').addEventListener('click', openAvatarPicker);
+        if ($('#btn-avatar-reset')) $('#btn-avatar-reset').addEventListener('click', onAvatarReset);
+        if ($('#avatar-file-input')) $('#avatar-file-input').addEventListener('change', onAvatarFileChosen);
         $('#btn-copy-address').addEventListener('click', () => copyText($('#public-address').textContent, 'Адрес скопирован'));
 
         $('#btn-mods-search').addEventListener('click', () => searchMods(true));
@@ -748,7 +754,7 @@
     // ------------------------------------------------------------- navigation
 
     function navigate(page, silent = false) {
-        if (!['home', 'friends', 'chat', 'skins', 'mods', 'versions', 'settings'].includes(page)) return;
+        if (!['home', 'friends', 'server', 'chat', 'skins', 'mods', 'versions', 'settings'].includes(page)) return;
         state.page = page;
         $$('.page').forEach((section) => {
             section.classList.toggle('active', section.dataset.page === page);
@@ -764,6 +770,11 @@
         if (page === 'friends') {
             renderFriends();
             refreshFriends();
+        }
+        if (page === 'server') {
+            renderServerOptions();
+            renderServer(state.server);
+            refreshServer();
         }
         if (page === 'skins') onSkinsShow();
         if (page === 'mods') onModsShow();
@@ -987,6 +998,11 @@
         if (event.target.closest('#btn-profile-nickname')) {
             closeProfileMenu();
             openNicknameModal();
+            return;
+        }
+        if (event.target.closest('#btn-profile-avatar')) {
+            closeProfileMenu();
+            openAvatarPicker();
             return;
         }
         if (event.target.closest('#btn-profile-skins')) {
@@ -1537,7 +1553,7 @@
         });
     }
     function renderSidebar() {
-        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.2'} · портативный режим`;
+        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.3'} · портативный режим`;
         const label = state.profile ? (state.profile.label || state.profile.mc_version || state.profile.installed_id) : '';
         $('#sidebar-version').textContent = label ? `Сборка: ${label}` : 'Сборка не выбрана';
     }
@@ -2345,12 +2361,48 @@
     }
 
     async function onCancelTask() {
+        // Отмена должна быть мгновенной на глазах: сначала гасим все шкалы,
+        // потом просим бэкенд прервать загрузку.
+        state.cancelHoldUntil = Date.now() + 5000;
+        hideAllProgressUI();
         const result = await call('cancel_download');
         if (!result.ok) {
+            state.cancelHoldUntil = 0;
             toast(result.message || 'Не удалось отменить загрузку', 'error');
             return;
         }
-        toast('Загрузка отменяется…', 'warning');
+        toast('Загрузка отменена', 'warning');
+    }
+
+    function hideAllProgressUI() {
+        if (progressHideTimer) {
+            window.clearTimeout(progressHideTimer);
+            progressHideTimer = null;
+        }
+        state.busy = false;
+        state.cancellable = false;
+        hideProgressPanel();
+        const home = $('#btn-cancel-task-home');
+        if (home) home.hidden = true;
+        const version = $('#btn-cancel-task-version');
+        if (version) version.hidden = true;
+        const panel = $('#versions-progress');
+        if (panel) panel.hidden = true;
+        const dot = $('#status-dot');
+        if (dot) dot.className = 'status-dot idle';
+        state.downloads = (state.downloads || []).map((item) => (item.state === 'active'
+            ? { ...item, state: 'cancelled', message: 'Загрузка отменена' }
+            : item));
+        state.activeDownload = null;
+        state.mods.installing = null;
+        renderDownloadsCount();
+        updateInstallProgress();
+        setStatus('Загрузка отменена', 'Можно запустить или установить что-нибудь снова.', 'idle');
+        setPlayLabel();
+        if (state.mods.mode === 'downloads') {
+            state.downloadsSignature = '';
+            if (state.page === 'mods') renderMods();
+        }
     }
 
     function applyTaskControls(status) {
@@ -2420,6 +2472,12 @@
     }
 
     function applyStatus(status) {
+        // Короткое «удержание» после отмены: рабочий поток ещё может несколько
+        // тактов отвечать busy=true, но шкала уже не должна возвращаться.
+        if (Date.now() < state.cancelHoldUntil) {
+            if (status.busy) status = { ...status, busy: false, cancellable: false };
+            else state.cancelHoldUntil = 0;
+        }
         const wasBusy = state.busy;
         state.busy = Boolean(status.busy);
         state.gameRunning = Boolean(status.game_running);
@@ -3186,6 +3244,7 @@
         const configured = Boolean(friends.configured);
         setup.style.display = configured ? 'none' : 'block';
         main.style.display = configured ? 'block' : 'none';
+        mergeFriendAvatars(friends.friends);
         const security = friends.security || {};
         const securityBadge = $('#security-badge');
         if (securityBadge) {
@@ -3209,6 +3268,7 @@
             return;
         }
         $('#identity-name').textContent = friends.nickname || state.account.nickname;
+        renderIdentityAvatar();
         $('#identity-code').textContent = friends.code || '—';
         const identityStatus = $('#identity-status');
         identityStatus.textContent = state.server && state.server.running ? 'СОЗДАЛ СЕРВЕР' : 'В СЕТИ';
@@ -3236,6 +3296,23 @@
         renderSidebarFriends();
     }
 
+    // Своя картинка друга приходит вместе со списком, голова скина — запасной вариант.
+    function mergeFriendAvatars(friends) {
+        for (const friend of friends || []) {
+            if (friend && friend.avatar_url && friend.nickname) {
+                state.friendHeads[friend.nickname] = friend.avatar_url;
+            }
+        }
+    }
+
+    function friendAvatarHtml(friend, size) {
+        const head = (friend.avatar_url || state.friendHeads[friend.nickname] || '');
+        if (!head) {
+            return `<span class="friend-avatar is-letter">${escapeHtml((friend.nickname || '?').slice(0, 1).toUpperCase())}</span>`;
+        }
+        return `<img class="friend-avatar" src="${escapeHtml(head)}" alt="" loading="lazy" style="width:${size}px;height:${size}px">`;
+    }
+
     function friendItemHtml(friend) {
         let detail = '';
         if (friend.status === 'hosting') {
@@ -3248,13 +3325,17 @@
             detail = friend.last_seen ? `Был в сети ${friend.last_seen}` : 'Не в сети';
         }
         return `<div class="friend-item">
-            <span class="friend-dot ${friend.status}"></span>
+            <div class="friend-avatar-wrap">
+                ${friendAvatarHtml(friend, 38)}
+                <span class="friend-dot ${friend.status}"></span>
+            </div>
             <div class="friend-info">
                 <div class="friend-name">${escapeHtml(friend.nickname)}</div>
                 <div class="friend-detail">${escapeHtml(detail)}</div>
             </div>
             <div class="friend-actions">
                 ${friend.can_join ? `<button class="btn btn-primary btn-sm" data-join-friend="${escapeHtml(friend.id)}">Подключиться</button>` : ''}
+                <button class="btn btn-secondary btn-sm" data-write-friend="${escapeHtml(friend.id)}">Написать</button>
                 <button class="btn btn-danger btn-sm" data-remove-friend="${escapeHtml(friend.id)}">Удалить</button>
             </div>
         </div>`;
@@ -3275,6 +3356,125 @@
             </div>
             ${action}
         </div>`;
+    }
+
+    // «Написать» из списка друзей открывает личный диалог во вкладке «Чат».
+    async function writeFriendMessage(friendId) {
+        const friend = (state.friends.friends || []).find((item) => item.id === friendId);
+        if (!friend) return;
+        navigate('chat');
+        if (!state.chat.dialogs.length) await pollChat(true);
+        const dialog = state.chat.dialogs.find(
+            (item) => item.friend_id === friendId || item.title === friend.nickname
+        );
+        if (!dialog) {
+            toast('Диалог ещё не появился. Откройте вкладку «Чат».', 'warning');
+            return;
+        }
+        state.chat.selected = dialog.key;
+        await openChatConversation();
+    }
+
+    // ---------------------------------------------------------------- avatar
+
+    function renderIdentityAvatar() {
+        const box = $('#identity-avatar');
+        if (box) {
+            const src = state.account.avatar || '';
+            box.style.backgroundImage = src ? `url("${src}")` : '';
+            box.textContent = src ? '' : (state.account.nickname || 'P').slice(0, 1).toUpperCase();
+        }
+        const reset = $('#btn-avatar-reset');
+        if (reset) reset.hidden = !state.account.custom_avatar;
+    }
+
+    function openAvatarPicker() {
+        const input = $('#avatar-file-input');
+        if (!input) {
+            toast('Выберите файл PNG, JPG или WEBP', 'error');
+            return;
+        }
+        input.value = '';
+        input.click();
+    }
+
+    // Квадрат 128×128 весит единицы килобайт — его можно положить в config.json
+    // и отправить друзьям целиком.
+    async function downscaleAvatar(file) {
+        const url = URL.createObjectURL(file);
+        try {
+            const image = await new Promise((resolve, reject) => {
+                const node = new Image();
+                node.onload = () => resolve(node);
+                node.onerror = () => reject(new Error('unreadable image'));
+                node.src = url;
+            });
+            const width = image.naturalWidth || image.width || 0;
+            const height = image.naturalHeight || image.height || 0;
+            if (!width || !height) return '';
+            const side = Math.min(width, height);
+            const canvas = document.createElement('canvas');
+            canvas.width = 128;
+            canvas.height = 128;
+            const context = canvas.getContext('2d');
+            if (!context) return '';
+            context.drawImage(
+                image,
+                (width - side) / 2, (height - side) / 2, side, side,
+                0, 0, 128, 128,
+            );
+            const webp = canvas.toDataURL('image/webp', 0.85);
+            return webp.startsWith('data:image/webp') ? webp : canvas.toDataURL('image/jpeg', 0.85);
+        } catch (error) {
+            return '';
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
+    async function onAvatarFileChosen(event) {
+        const file = event.target.files && event.target.files[0];
+        if (!file) return;
+        if (!/^image\/(png|jpeg|webp)$/.test(file.type)) {
+            toast('Подойдёт изображение PNG, JPG или WEBP', 'error');
+            return;
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            toast('Файл больше 5 МБ — выберите изображение поменьше', 'error');
+            return;
+        }
+        const dataUrl = await downscaleAvatar(file);
+        if (!dataUrl) {
+            toast('Не удалось прочитать изображение', 'error');
+            return;
+        }
+        const result = await call('set_avatar', dataUrl);
+        if (!result.ok) {
+            toast(result.message || 'Не удалось сохранить аватарку', 'error');
+            return;
+        }
+        state.account.avatar = result.avatar || dataUrl;
+        state.account.custom_avatar = Boolean(result.custom);
+        renderAccount();
+        renderIdentityAvatar();
+        if (result.cloud_error) {
+            toast('Картинка сохранена, но облако не обновлено: выполните supabase_chat.sql', 'warning', 9000);
+        } else {
+            toast('Аватарка обновлена', 'success');
+        }
+    }
+
+    async function onAvatarReset() {
+        const result = await call('reset_avatar');
+        if (!result.ok) {
+            toast(result.message || 'Не удалось вернуть голову скина', 'error');
+            return;
+        }
+        state.account.avatar = result.avatar || '';
+        state.account.custom_avatar = false;
+        renderAccount();
+        renderIdentityAvatar();
+        toast(result.cloud_error ? 'Вернули голову скина локально' : 'Вернули голову скина', 'success');
     }
 
     async function refreshFriends() {
@@ -3383,6 +3583,11 @@
     }
 
     async function onFriendsClick(event) {
+        const write = event.target.closest('[data-write-friend]');
+        if (write) {
+            await writeFriendMessage(write.dataset.writeFriend);
+            return;
+        }
         const join = event.target.closest('[data-join-friend]');
         if (join) {
             const result = await call('connect_friend', join.dataset.joinFriend);
@@ -3515,6 +3720,17 @@
             : 'Локально: —';
         $('#server-log').textContent = server.log_tail || '';
         if (wasRunning !== Boolean(server.running)) renderFriends();
+    }
+
+    // Свежее состояние сервера: консоль, адрес и туннель живут на бэкенде.
+    async function refreshServer() {
+        try {
+            const result = await call('get_server_state');
+            if (!result || !result.ok || !result.server) return;
+            state.serverSignature = '';
+            renderServer(result.server);
+            renderServerOptions();
+        } catch (error) { /* the window may be closing */ }
     }
 
     async function onServerAction() {
@@ -4061,7 +4277,7 @@
         $('#java-path').textContent = java ? java.path : `${system.game_dir || ''}\\runtime`;
         $('#setting-minimize').checked = Boolean(system.minimize_on_launch);
         $('#setting-skins').checked = Boolean(system.skins_enabled);
-        $('#settings-version').textContent = `v${system.app_version || '1.0.2'} · портативная установка · config.json рядом с .exe`;
+        $('#settings-version').textContent = `v${system.app_version || '1.0.3'} · портативная установка · config.json рядом с .exe`;
         renderHome();
     }
 

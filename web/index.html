@@ -49,6 +49,7 @@
                         <li class="nav-indicator-host" aria-hidden="true"><span class="nav-indicator" id="nav-indicator"></span></li>
                         <li><button class="nav-btn" data-page="home" data-label="Главная" role="tab" aria-selected="true"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path><polyline points="9 22 9 12 15 12 15 22"></polyline></svg></span><span class="nav-label">Главная</span></button></li>
                         <li><button class="nav-btn" data-page="friends" data-label="Друзья" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg></span><span class="nav-label">Друзья</span></button></li>
+                        <li><button class="nav-btn" data-page="server" data-label="Сервер" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"></rect><rect x="2" y="14" width="20" height="7" rx="2"></rect><line x1="6" y1="6.5" x2="6.01" y2="6.5"></line><line x1="6" y1="17.5" x2="6.01" y2="17.5"></line><line x1="10" y1="6.5" x2="15" y2="6.5"></line><line x1="10" y1="17.5" x2="15" y2="17.5"></line></svg></span><span class="nav-label">Сервер</span></button></li>
                         <li><button class="nav-btn" data-page="chat" data-label="Чат" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg></span><span class="nav-label">Чат</span><span class="nav-badge" id="chat-badge" hidden></span></button></li>
                         <li><button class="nav-btn" data-page="skins" data-label="Скины" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 22 9 16 15"></polyline><path d="M7 17l-5 5 1.5 1.5 7.5-7.5 6 6-1.5 1.5L7 17z"></path></svg></span><span class="nav-label">Скины</span></button></li>
                         <li><button class="nav-btn" data-page="mods" data-label="Моды" role="tab" aria-selected="false"><span class="nav-icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg></span><span class="nav-label">Моды</span></button></li>
@@ -73,7 +74,7 @@
                 <div class="sidebar-version" id="sidebar-version">Сборка: —</div>
 
                 <div class="sidebar-footer">
-                    <span id="app-version">v1.0.2 · портативный режим</span>
+                    <span id="app-version">v1.0.3 · портативный режим</span>
                 </div>
             </div>
                 </aside>
@@ -105,6 +106,7 @@
                                         <strong id="profile-menu-name">Player</strong>
                                     </div>
                                     <button class="profile-menu-item" id="btn-profile-nickname" type="button">Сменить ник</button>
+                                    <button class="profile-menu-item" id="btn-profile-avatar" type="button">Сменить аватарку</button>
                                     <div class="profile-menu-label">Сохранённые аккаунты</div>
                                     <div class="profile-nickname-list" id="profile-nickname-list"></div>
                                     <button class="profile-menu-item" id="btn-profile-skins" type="button">Перейти в «Скины»</button>
@@ -177,7 +179,7 @@
                                         <button class="btn btn-secondary" id="btn-change-version">Сменить версию</button>
                                     </div>
                                 </div>
-                                <div class="compact-status" id="compact-status">
+                                <div class="compact-status" id="compact-status" aria-hidden="true">
                                     <span class="compact-status-label" id="compact-status-label">Готов к запуску</span>
                                     <span class="compact-status-percent" id="compact-status-percent"></span>
                                     <span class="compact-status-bar"><span class="compact-status-fill" id="compact-status-fill"></span></span>
@@ -198,8 +200,10 @@
                                     <div class="status-detail" id="status-detail">Выберите версию и нажмите «Играть».</div>
                                 </div>
                                 <div class="status-percent" id="status-percent"></div>
-                                <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
-                                <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>Отменить загрузку</button>
+                                <div class="status-progress-line">
+                                    <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                                    <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>✕ Отмена</button>
+                                </div>
                             </div>
 
                             <div class="command-actions">
@@ -207,7 +211,10 @@
                                     <h3 class="bubble-title">Сервер и друзья</h3>
                                     <div class="server-line" id="home-server-status">Сервер не запущен</div>
                                     <div class="friends-line" id="home-friends-line">Друзья в сети: 0</div>
-                                    <button class="btn btn-secondary btn-sm bubble-btn" data-action="open-settings-quick" data-page-link="friends">Открыть</button>
+                                    <div class="bubble-actions">
+                                        <button class="btn btn-secondary btn-sm bubble-btn" data-page-link="friends">Друзья</button>
+                                        <button class="btn btn-secondary btn-sm bubble-btn" data-page-link="server">Сервер</button>
+                                    </div>
                                 </div>
 
                                 <div class="glass-bubble popular-bubble">
@@ -253,8 +260,8 @@
                 <div class="page-container">
                     <header class="page-header">
                         <div class="header-left">
-                            <h1 class="page-title">Друзья и сервер</h1>
-                            <p class="page-subtitle">Заявки, статусы друзей и Minecraft-сервер без настройки роутера — Playit.gg, Pinggy или Radmin VPN.</p>
+                            <h1 class="page-title">Друзья</h1>
+                            <p class="page-subtitle">Профиль, заявки и статусы друзей: играйте вместе и пишите в чат без лишних настроек.</p>
                         </div>
                         <button class="btn btn-secondary" id="btn-refresh-friends">Обновить</button>
                     </header>
@@ -298,11 +305,19 @@
                                 <!-- Identity -->
                                 <div class="card">
                                     <h3 class="card-title">Ваш профиль</h3>
-                                    <p class="card-subtitle">Друзья видят этот ник и статус в сети.</p>
+                                    <p class="card-subtitle">Друзья видят этот ник, аватарку и статус в сети.</p>
                                     <div class="identity-row">
-                                        <div class="identity-name" id="identity-name">Player</div>
-                                        <span class="chip chip-success" id="identity-status">В СЕТИ</span>
+                                        <div class="identity-avatar" id="identity-avatar" role="img" aria-label="Ваша аватарка"></div>
+                                        <div class="identity-main">
+                                            <div class="identity-name" id="identity-name">Player</div>
+                                            <span class="chip chip-success" id="identity-status">В СЕТИ</span>
+                                        </div>
                                     </div>
+                                    <div class="avatar-actions">
+                                        <button class="btn btn-outline btn-sm" id="btn-avatar-change" type="button">Сменить аватарку</button>
+                                        <button class="btn btn-outline btn-sm" id="btn-avatar-reset" type="button" hidden>Вернуть голову скина</button>
+                                    </div>
+                                    <p class="avatar-hint">PNG, JPG или WEBP до 5 МБ: изображение уменьшится до квадрата 128×128 и увидят все друзья.</p>
                                     <div class="identity-code-row">
                                         <span class="form-label">Код друга</span>
                                         <code class="friend-code" id="identity-code">—</code>
@@ -341,91 +356,110 @@
                                     <div id="requests-frame"></div>
                                 </div>
 
-                                <!-- Friends List -->
-                                <div class="card">
-                                    <h3 class="card-title" id="friends-title">Друзья</h3>
-                                    <p class="card-subtitle">Статус обновляется каждые несколько секунд.</p>
-                                    <div id="friends-frame"></div>
-                                </div>
                             </div>
 
                             <div class="friends-right">
-                                <!-- Server -->
-                                <div class="card">
-                                    <h3 class="card-title">Сервер для друзей</h3>
-                                    <p class="card-subtitle">Vanilla / Fabric / Forge. Playit.gg даёт адрес без настройки роутера, Radmin VPN — пинг 1–5 мс.</p>
-                                    <div class="server-status" id="server-status">Сервер не запущен</div>
-                                    <p class="server-detail" id="server-detail">Выберите ядро, версию и подтвердите EULA.</p>
-
-                                    <div class="form-group">
-                                        <label class="form-label">Ядро сервера</label>
-                                        <select class="form-select" id="server-core"></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label">Версия Minecraft</label>
-                                        <select class="form-select" id="server-version"></select>
-                                    </div>
-                                    <div class="form-group">
-                                        <div class="form-row">
-                                            <label class="form-label">RAM для сервера</label>
-                                            <span class="system-value" id="server-ram-label">2 ГБ</span>
-                                        </div>
-                                        <input type="range" class="slider" id="server-ram-slider" min="1024" max="16384" step="512" value="2048">
-                                    </div>
-                                    <div class="form-group">
-                                        <div class="form-row">
-                                            <label class="form-label">Дистанция прорисовки</label>
-                                            <span class="system-value" id="server-view-label">7 чанков</span>
-                                        </div>
-                                        <input type="range" class="slider" id="server-view-slider" min="5" max="12" step="1" value="7">
-                                    </div>
-                                    <div class="form-group">
-                                        <label class="form-label">Способ подключения друзей</label>
-                                        <div class="tunnel-picker" id="server-tunnel-mode" role="radiogroup">
-                                            <button type="button" class="tunnel-option" data-tunnel="auto">
-                                                <strong>Playit.gg · рекомендуется</strong>
-                                                <span>Низкий пинг, друзьям ничего ставить не нужно</span>
-                                            </button>
-                                            <button type="button" class="tunnel-option" data-tunnel="pinggy">
-                                                <strong>Pinggy (EU)</strong>
-                                                <span>Запасной туннель через европейский узел</span>
-                                            </button>
-                                            <button type="button" class="tunnel-option" data-tunnel="lan">
-                                                <strong>Radmin VPN / LAN</strong>
-                                                <span>Пинг 1–5 мс без посредников</span>
-                                            </button>
-                                        </div>
-                                    </div>
-                                    <label class="checkbox-group">
-                                        <input type="checkbox" id="server-eula">
-                                        <span class="checkbox-custom"></span>
-                                        <span>Принимаю EULA Minecraft</span>
-                                    </label>
-                                    <button class="btn btn-primary btn-lg" id="btn-server-action">Создать сервер</button>
-                                    <button class="btn btn-outline btn-lg" id="btn-server-tunnel" type="button" style="display: none;">Перезапустить туннель</button>
-
-                                    <div class="address-box" id="address-box" style="display: none;">
-                                        <div class="form-label form-label-sm" id="public-address-label">Публичный адрес</div>
-                                        <code class="public-address" id="public-address">—</code>
-                                        <button class="btn btn-outline btn-sm" id="btn-copy-address">Копировать</button>
-                                    </div>
-                                    <div class="address-box" id="playit-claim-box" style="display: none;">
-                                        <div class="form-label form-label-sm">Подтверждение Playit.gg</div>
-                                        <button class="btn btn-outline btn-sm" id="btn-playit-claim">Открыть ссылку подтверждения</button>
-                                    </div>
-                                    <div class="address-box" id="lan-box" style="display: none;">
-                                        <div class="form-label form-label-sm">Radmin VPN / локальная сеть</div>
-                                        <code class="public-address" id="lan-address">—</code>
-                                        <button class="btn btn-outline btn-sm" id="btn-copy-lan">Копировать</button>
-                                    </div>
-                                    <div class="local-address" id="local-address">Локально: —</div>
-                                    <div class="folder-buttons">
-                                        <button class="btn btn-primary btn-sm" data-action="open-server-folder">Папка сервера</button>
-                                        <button class="btn btn-primary btn-sm" data-action="open-server-mods">Папка модов сервера</button>
-                                    </div>
-                                    <pre class="server-log" id="server-log"></pre>
+                                <!-- Friends List -->
+                                <div class="card friends-list-card">
+                                    <h3 class="card-title" id="friends-title">Друзья</h3>
+                                    <p class="card-subtitle">Статус обновляется каждые несколько секунд. «Написать» открывает личный чат.</p>
+                                    <div id="friends-frame"></div>
                                 </div>
                             </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Page: Server -->
+            <section id="page-server" class="page" data-page="server" role="tabpanel" aria-labelledby="server-tab">
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <h1 class="page-title">Сервер</h1>
+                            <p class="page-subtitle">Собственный Minecraft-сервер для друзей: ядро, версия, память, туннель и живая консоль.</p>
+                        </div>
+                        <button class="btn btn-secondary" id="btn-refresh-server">Обновить</button>
+                    </header>
+
+                    <div class="server-layout">
+                        <div class="card server-config-card">
+                            <h3 class="card-title">Создание и запуск</h3>
+                            <p class="card-subtitle">Vanilla / Fabric / Forge. Playit.gg даёт адрес без настройки роутера, Radmin VPN — пинг 1–5 мс.</p>
+                            <div class="server-status" id="server-status">Сервер не запущен</div>
+                            <p class="server-detail" id="server-detail">Выберите ядро, версию и подтвердите EULA.</p>
+
+                            <div class="form-group">
+                                <label class="form-label">Ядро сервера</label>
+                                <select class="form-select" id="server-core"></select>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Версия Minecraft</label>
+                                <select class="form-select" id="server-version"></select>
+                            </div>
+                            <div class="form-group">
+                                <div class="form-row">
+                                    <label class="form-label">RAM для сервера</label>
+                                    <span class="system-value" id="server-ram-label">2 ГБ</span>
+                                </div>
+                                <input type="range" class="slider" id="server-ram-slider" min="1024" max="16384" step="512" value="2048">
+                            </div>
+                            <div class="form-group">
+                                <div class="form-row">
+                                    <label class="form-label">Дистанция прорисовки</label>
+                                    <span class="system-value" id="server-view-label">7 чанков</span>
+                                </div>
+                                <input type="range" class="slider" id="server-view-slider" min="5" max="12" step="1" value="7">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Способ подключения друзей</label>
+                                <div class="tunnel-picker" id="server-tunnel-mode" role="radiogroup">
+                                    <button type="button" class="tunnel-option" data-tunnel="auto">
+                                        <strong>Playit.gg · рекомендуется</strong>
+                                        <span>Низкий пинг, друзьям ничего ставить не нужно</span>
+                                    </button>
+                                    <button type="button" class="tunnel-option" data-tunnel="pinggy">
+                                        <strong>Pinggy (EU)</strong>
+                                        <span>Запасной туннель через европейский узел</span>
+                                    </button>
+                                    <button type="button" class="tunnel-option" data-tunnel="lan">
+                                        <strong>Radmin VPN / LAN</strong>
+                                        <span>Пинг 1–5 мс без посредников</span>
+                                    </button>
+                                </div>
+                            </div>
+                            <label class="checkbox-group">
+                                <input type="checkbox" id="server-eula">
+                                <span class="checkbox-custom"></span>
+                                <span>Принимаю EULA Minecraft</span>
+                            </label>
+                            <button class="btn btn-primary btn-lg" id="btn-server-action">Создать сервер</button>
+                            <button class="btn btn-outline btn-lg" id="btn-server-tunnel" type="button" style="display: none;">Перезапустить туннель</button>
+                            <div class="folder-buttons">
+                                <button class="btn btn-primary btn-sm" data-action="open-server-folder">Папка сервера</button>
+                                <button class="btn btn-primary btn-sm" data-action="open-server-mods">Папка модов сервера</button>
+                            </div>
+                        </div>
+
+                        <div class="card server-access-card">
+                            <h3 class="card-title">Адрес подключения и консоль</h3>
+                            <p class="card-subtitle">Скопируйте адрес друзьям — они добавят его в списке серверов Minecraft.</p>
+                            <div class="address-box" id="address-box" style="display: none;">
+                                <div class="form-label form-label-sm" id="public-address-label">Публичный адрес</div>
+                                <code class="public-address" id="public-address">—</code>
+                                <button class="btn btn-outline btn-sm" id="btn-copy-address">Копировать</button>
+                            </div>
+                            <div class="address-box" id="playit-claim-box" style="display: none;">
+                                <div class="form-label form-label-sm">Подтверждение Playit.gg</div>
+                                <button class="btn btn-outline btn-sm" id="btn-playit-claim">Открыть ссылку подтверждения</button>
+                            </div>
+                            <div class="address-box" id="lan-box" style="display: none;">
+                                <div class="form-label form-label-sm">Radmin VPN / локальная сеть</div>
+                                <code class="public-address" id="lan-address">—</code>
+                                <button class="btn btn-outline btn-sm" id="btn-copy-lan">Копировать</button>
+                            </div>
+                            <div class="local-address" id="local-address">Локально: —</div>
+                            <pre class="server-log" id="server-log"></pre>
                         </div>
                     </div>
                 </div>
@@ -657,7 +691,7 @@
                                     <div class="task-progress-row">
                                         <span class="task-progress-label" id="versions-progress-label">Загрузка…</span>
                                         <span class="task-progress-percent" id="versions-progress-percent"></span>
-                                        <button class="btn btn-icon task-cancel" id="btn-cancel-task-version" type="button" title="Отменить загрузку" aria-label="Отменить загрузку">✕</button>
+                                        <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-version" type="button" title="Отменить загрузку" aria-label="Отменить загрузку">✕ Отмена</button>
                                     </div>
                                     <div class="progress-bar"><div class="progress-fill" id="versions-progress-fill"></div></div>
                                 </div>
@@ -843,11 +877,14 @@
                             </div>
                         </div>
 
-                        <p class="app-footer-version" id="settings-version">v1.0.2 · портативная установка · config.json рядом с .exe</p>
+                        <p class="app-footer-version" id="settings-version">v1.0.3 · портативная установка · config.json рядом с .exe</p>
                     </div>
                 </div>
             </section>
         </main>
+
+        <!-- Avatar picker (PNG / JPG / WEBP → 128×128 data URL) -->
+        <input type="file" id="avatar-file-input" accept="image/png,image/jpeg,image/webp" hidden>
 
         <!-- Toast Container -->
         <div id="toast-container" class="toast-container" role="status" aria-live="polite"></div>
