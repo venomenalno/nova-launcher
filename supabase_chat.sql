@@ -290,6 +290,12 @@ alter table public.nova_profiles
     add column if not exists theme text not null default 'dark';
 alter table public.nova_profiles
     add column if not exists custom_theme jsonb not null default '{}'::jsonb;
+-- A custom avatar is a compact 128x128 image sent as a data URL.  The column is
+-- created before nova_profile_json() is defined: that function reads every
+-- column of the record parameter, and an unknown attribute makes PostgreSQL
+-- report a missing FROM-clause entry instead of a missing column.
+alter table public.nova_profiles
+    add column if not exists avatar_url text not null default '';
 
 create unique index if not exists nova_profiles_auth_user_idx
     on public.nova_profiles (auth_user_id)
@@ -385,12 +391,9 @@ revoke all on function public.nova_save_appearance(uuid, text, text, text, text,
 grant execute on function public.nova_save_appearance(uuid, text, text, text, text, text, text, jsonb) to anon, authenticated;
 
 -- ------------------------------------------------- own profile picture -----
--- A custom avatar is a compact 128x128 image sent as a data URL.  It is stored
--- on the profile and travels back inside every friend object of nova_sync, so
--- the list and the chat show it without another request.
-alter table public.nova_profiles
-    add column if not exists avatar_url text not null default '';
-
+-- Stored on the profile (column added above) and travels back inside every
+-- friend object of nova_sync, so the list and the chat show it without another
+-- request.
 create or replace function public.nova_set_avatar(
     p_id uuid,
     p_secret text,
