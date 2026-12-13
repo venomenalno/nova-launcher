@@ -1349,17 +1349,18 @@ body {
 
 .identity-row {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 12px 16px;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 12px 14px;
     background: var(--bg-card-alt);
     border: 1px solid var(--border);
     border-radius: var(--radius-panel);
     margin-bottom: 12px;
 }
 
-.identity-name { font: 700 20px/1.2 'Segoe UI', system-ui; color: var(--text); }
+.identity-name { font: 700 20px/1.2 'Segoe UI', system-ui; color: var(--text); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .identity-status { font-size: 9px; }
 
 .identity-code-row {
@@ -1466,9 +1467,9 @@ body {
 }
 
 .identity-avatar {
-    flex: 0 0 56px;
-    width: 56px;
-    height: 56px;
+    flex: 0 0 64px;
+    width: 64px;
+    height: 64px;
     border-radius: 14px;
     background: var(--bg-input) center / cover no-repeat;
     box-shadow: inset 0 0 0 1px var(--border);
@@ -1487,20 +1488,54 @@ body {
     flex-direction: column;
     align-items: flex-start;
     gap: 6px;
-    min-width: 0;
+    flex: 0 1 auto;
+    /* Ник не режется: при нехватке места кнопки переносятся на вторую строку. */
+    min-width: max-content;
 }
 
 .avatar-actions {
     display: flex;
+    align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    margin-bottom: 6px;
+    margin-left: auto;
+    margin-bottom: 0;
+}
+
+.avatar-actions-secondary {
+    width: 100%;
+    margin-left: 0;
+    margin-top: -4px;
 }
 
 .avatar-hint {
     margin: 0 0 10px;
     color: var(--text-dim);
     font: 400 10px/1.5 'Segoe UI', system-ui;
+}
+
+/* Левая колонка «Друзей» — компактнее, чтобы блок «Аккаунт NOVA» с кнопками
+   Войдите/Добавить/Привязать попадал на первый экран без прокрутки. */
+#page-friends .friends-left .card {
+    padding: 14px 16px;
+}
+
+#page-friends .friends-left .card > .card-title {
+    padding-top: 2px;
+    margin-bottom: 8px;
+}
+
+#page-friends .friends-left .card > .card-subtitle {
+    margin-bottom: 10px;
+}
+
+#page-friends .friends-left .identity-row {
+    margin-bottom: 8px;
+}
+
+#page-friends .friends-left .security-panel {
+    margin-top: 10px;
+    padding-top: 10px;
 }
 
 .friend-avatar {
@@ -6513,19 +6548,21 @@ html { scroll-behavior: smooth; }
     display: none;
 }
 
-/* Двухзонная Главная: крупный командный центр слева (~74%), колонка из трёх
-   карточек сборок справа (~26%), остальные сборки — сеткой во всю ширину ниже.
-   Внутренних прокруток нет: страница скроллится целиком колесом мыши. */
 .command-center-layout {
     display: grid;
-    grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
+    grid-template-columns: minmax(0, 1fr) minmax(360px, 420px) minmax(0, 1fr);
     grid-template-rows: auto auto;
     gap: 14px;
-    align-items: start;
+    align-items: stretch;
+    align-content: stretch;
+    /* Край сетки никогда не выходит за окно: ни меню слева, ни чип диска справа. */
+    box-sizing: border-box;
+    max-width: 100%;
+    overflow-x: hidden;
 }
 
 .command-center {
-    grid-column: 1;
+    grid-column: 2;
     grid-row: 1;
     display: flex;
     flex-direction: column;
@@ -6538,60 +6575,148 @@ html { scroll-behavior: smooth; }
 .build-zone {
     display: flex;
     min-width: 0;
+    min-height: 0;
+}
+
+.build-zone-left {
+    grid-column: 1;
+    grid-row: 1 / span 2;
 }
 
 .build-zone-right {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: stretch;
+    grid-column: 3;
+    grid-row: 1 / span 2;
 }
 
 .build-zone-bottom {
-    grid-column: 1 / -1;
+    grid-column: 2;
     grid-row: 2;
-    width: 100%;
 }
 
-/* Пустая зона не должна оставлять «дырку» в сетке. */
+/* Пустая зона не должна оставлять «дырку» в сетке: при 4 сборках нижний ряд
+   просто не участвует в разметке. */
 .build-zone:not(:has(.build-card)) {
     display: none;
 }
 
-/* Правая колонка — ровно первые 3 карточки нормальной высоты, без сплющивания
-   и без обрезки: строки не меньше 220px, лишняя высота добирается пустотой. */
+/* Боковые колонки растягивают карточки на всю свою площадь: строки делят высоту поровну.
+   minmax(145px, …) + горизонтальная прокрутка: карточка сборки никогда не сплющивается
+   в узкую полоску, при нехватке места зона прокручивается. */
 .zone-grid {
     flex: 1;
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    grid-auto-rows: minmax(220px, 1fr);
-    align-content: start;
+    grid-template-columns: minmax(145px, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
     gap: 12px;
     width: 100%;
     min-width: 0;
-    overflow: visible;
+    min-height: 0;
+    overflow-x: auto;
+    overflow-y: visible;
+    scrollbar-width: thin;
 }
 
 .zone-grid .build-card {
     height: 100%;
-    min-height: 220px;
+    min-width: 145px;
+    min-height: 260px;
 }
 
-/* Остальные сборки — аккуратная крупная сетка во всю ширину страницы. */
 .bottom-grid {
     flex: 1;
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-    grid-auto-rows: minmax(220px, auto);
-    align-content: start;
+    grid-template-columns: minmax(145px, 1fr);
+    grid-auto-rows: minmax(0, 1fr);
+    align-content: stretch;
     gap: 12px;
-    width: 100%;
     min-width: 0;
+    min-height: 0;
     overflow: visible;
 }
 
 .bottom-grid .build-card {
+    min-width: 145px;
+    min-height: 0;
     height: 100%;
-    min-height: 220px;
+}
+
+/* 1–3 и 4–5 сборок: третья/пятая карточка стоит крупно под кнопкой создания. */
+.command-center-layout[data-density="sparse"] .bottom-grid .build-card,
+.command-center-layout[data-density="pair"] .bottom-grid .build-card {
+    min-height: 260px;
+}
+
+/* 6–7 сборок: нижняя лента тянется на всю ширину тремя крупными карточками. */
+.command-center-layout[data-density="wide"] .build-zone-left,
+.command-center-layout[data-density="wide"] .build-zone-right {
+    grid-row: 1;
+}
+
+.command-center-layout[data-density="wide"] .build-zone-bottom {
+    grid-column: 1 / -1;
+}
+
+.command-center-layout[data-density="wide"] .bottom-grid {
+    grid-template-columns: repeat(3, minmax(145px, 1fr));
+    grid-auto-rows: minmax(196px, 1fr);
+}
+
+.command-center-layout[data-density="wide"] .zone-grid .build-card {
+    min-height: 196px;
+}
+
+/* 8+ сборок: боковые зоны становятся 2×2, снизу — ровная сетка по 6 карточек. */
+.command-center-layout[data-density="dense"] .build-zone-left,
+.command-center-layout[data-density="dense"] .build-zone-right {
+    grid-row: 1;
+}
+
+.command-center-layout[data-density="dense"] .zone-grid {
+    grid-template-columns: repeat(2, minmax(145px, 1fr));
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.command-center-layout[data-density="dense"] .zone-grid .build-card {
+    min-height: 150px;
+}
+
+.command-center-layout[data-density="dense"] .build-zone-bottom {
+    grid-column: 1 / -1;
+}
+
+.command-center-layout[data-density="dense"] .bottom-grid {
+    grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+    grid-auto-rows: minmax(150px, auto);
+    align-content: start;
+    max-height: 48vh;
+    overflow: auto;
+    scrollbar-width: thin;
+    padding: 6px;
+}
+
+.command-center-layout[data-density="dense"] .bottom-grid .build-card {
+    min-height: 150px;
+}
+
+/* Поиск по сборкам: нижняя лента раскрывается на всю ширину. */
+.command-center-layout.is-search .build-zone-left,
+.command-center-layout.is-search .build-zone-right {
+    grid-row: 1;
+}
+
+.command-center-layout.is-search .zone-grid .build-card {
+    min-height: 170px;
+}
+
+.command-center-layout.is-search .build-zone-bottom {
+    grid-column: 1 / -1;
+}
+
+.command-center-layout.is-search .bottom-grid {
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    grid-auto-rows: minmax(170px, auto);
+    align-content: start;
 }
 
 .glass-bubble.hero-bubble {
@@ -6757,6 +6882,37 @@ html { scroll-behavior: smooth; }
     padding: 5px 7px;
     font-size: 9px;
     line-height: 1.25;
+}
+
+/* Кнопка «+ Создать сборку» — крупный акцентный блок на всю ширину центрального
+   столбца: выше, чем раньше, и с нижним отступом, чтобы не упираться в границу окна. */
+#build-create-card {
+    width: 100%;
+    /* Кнопка — флекс-элемент колонки центра: без этого она сжималась до 26px. */
+    flex: 0 0 auto;
+    min-height: 0;
+    height: 54px;
+    margin-bottom: 12px;
+    scroll-margin-top: 20px;
+    border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+    background:
+        radial-gradient(circle at 50% 30%, color-mix(in srgb, var(--accent) 22%, transparent), transparent 62%),
+        linear-gradient(135deg, var(--bg-card), var(--bg-card-alt));
+}
+
+#build-create-card .build-plus {
+    font-size: 22px;
+}
+
+#build-create-card .build-name {
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+}
+
+#build-create-card:hover {
+    border-color: var(--accent);
+    box-shadow: var(--shadow-glow);
 }
 
 .build-card {
@@ -6945,11 +7101,63 @@ html { scroll-behavior: smooth; }
     }
 
     .command-center-layout {
-        grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
+        grid-template-columns: minmax(0, 1fr) minmax(390px, 880px) minmax(0, 1fr);
         gap: 12px;
     }
 
-    .command-center {
+    /* 1–5 сборок: композиция равна высоте окна — командный центр сохраняет свою
+       высоту, а крупная карточка под «+ Создать сборку» занимает весь остаток. */
+    .command-center-layout[data-density="sparse"],
+    .command-center-layout[data-density="pair"] {
+        height: calc(100vh - 113px);
+        min-height: 560px;
+        grid-template-rows: auto minmax(140px, 1fr);
+    }
+
+    .command-center-layout[data-density="sparse"] .command-center,
+    .command-center-layout[data-density="pair"] .command-center {
+        gap: 10px;
+    }
+
+    .command-center-layout[data-density="sparse"] .hero-bubble,
+    .command-center-layout[data-density="pair"] .hero-bubble {
+        min-height: 244px;
+    }
+
+    .command-center-layout[data-density="sparse"] .bottom-grid .build-card,
+    .command-center-layout[data-density="pair"] .bottom-grid .build-card {
+        min-height: 140px;
+    }
+
+    .zone-grid {
+        gap: 12px;
+    }
+
+    /* Боковые ленты не должны выходить за нижний край: высота карточки
+       подстраивается под окно, но не меньше читаемых 150px. */
+    .command-center-layout .zone-grid .build-card {
+        min-height: clamp(150px, 21vh, 260px);
+    }
+
+    /* Лента живёт внутри своего окна: не хватает высоты — прокручивается,
+       а не залезает под нижний край экрана. */
+    .command-center-layout .build-zone {
+        min-height: 0;
+        max-height: calc(100vh - 125px);
+    }
+
+    .command-center-layout .zone-grid {
+        min-height: 0;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .bottom-grid {
+        gap: 12px;
+    }
+
+    .command-center-layout[data-density="dense"] .zone-grid,
+    .command-center-layout[data-density="dense"] .bottom-grid {
         gap: 10px;
     }
 
@@ -6957,15 +7165,34 @@ html { scroll-behavior: smooth; }
         min-height: 150px;
         padding: 12px;
     }
+
+    #build-create-card {
+        height: 56px;
+        margin-bottom: 12px;
+    }
 }
 
-/* Неразвёрнутое окно (высота до 900px): командный центр сжат, чтобы главный
-   блок и ряд «Сервер и друзья / Популярные сборки / Быстрые параметры»
-   гарантированно оставались в первом экране; остальные сборки — ниже, со
-   скроллом страницы. */
+/* Неразвёрнутое окно (высота до 900px): командный центр сжат, чтобы крупная
+   нижняя карточка сборки и ряд «Сервер и друзья / Популярные сборки / Быстрые
+   параметры» гарантированно оставались в кадре без прокрутки. */
 @media (min-width: 1280px) and (max-height: 900px) {
+    .command-center-layout[data-density="sparse"],
+    .command-center-layout[data-density="pair"] {
+        grid-template-rows: auto minmax(124px, 1fr);
+    }
+
+    .command-center-layout[data-density="sparse"] .bottom-grid .build-card,
+    .command-center-layout[data-density="pair"] .bottom-grid .build-card {
+        min-height: 124px;
+    }
+
     .command-center {
         gap: 8px;
+    }
+
+    .command-center-layout[data-density="sparse"] .hero-bubble,
+    .command-center-layout[data-density="pair"] .hero-bubble {
+        min-height: 0;
     }
 
     .hero-info {
@@ -7063,6 +7290,15 @@ html { scroll-behavior: smooth; }
         height: 27px;
         font-size: 10px;
     }
+
+    #build-create-card {
+        height: 46px;
+        margin-bottom: 12px;
+    }
+
+    #build-create-card .build-name {
+        font-size: 13px;
+    }
 }
 
 @media (max-width: 1279px) {
@@ -7100,48 +7336,87 @@ html { scroll-behavior: smooth; }
         display: none;
     }
 
-    /* Узкое окно — та же двухзонная схема: герой слева, три карточки справа,
-       остальные сеткой ниже; страница скроллится целиком. */
     .command-center-layout {
-        grid-template-columns: minmax(0, 74fr) minmax(0, 26fr);
+        grid-template-columns: minmax(0, 1fr) minmax(340px, 420px) minmax(0, 1fr);
         gap: 12px;
     }
 
+    /* Компактное окно: та же логика — боковые карточки на всю колонку,
+       третья/пятая крупно под кнопкой, пустоты до низа окна нет. */
+    .command-center-layout[data-density="sparse"],
+    .command-center-layout[data-density="pair"] {
+        height: calc(100vh - 170px);
+        min-height: 480px;
+        grid-template-rows: auto minmax(150px, 1fr);
+    }
+
+    .command-center-layout[data-density="sparse"] .bottom-grid .build-card,
+    .command-center-layout[data-density="pair"] .bottom-grid .build-card {
+        min-height: 150px;
+    }
+
     .command-center {
-        grid-column: 1;
+        grid-column: 2;
         grid-row: 1;
         min-width: 0;
         margin: 0;
     }
 
-    .build-zone-right {
-        grid-column: 2;
-        grid-row: 1;
-    }
-
+    /* Компактное окно: симметричные боковые колонки, кнопка создания по центру. */
     .zone-grid {
         grid-template-columns: minmax(0, 1fr);
-        grid-auto-rows: minmax(190px, 1fr);
         gap: 12px;
     }
 
     .zone-grid .build-card {
-        min-height: 190px;
+        min-height: 208px;
     }
 
-    .build-zone-bottom {
-        grid-column: 1 / -1;
+    .command-center-layout[data-density="wide"] .build-zone-left,
+    .command-center-layout[data-density="wide"] .build-zone-right,
+    .command-center-layout[data-density="dense"] .build-zone-left,
+    .command-center-layout[data-density="dense"] .build-zone-right,
+    .command-center-layout.is-search .build-zone-left,
+    .command-center-layout.is-search .build-zone-right {
+        grid-row: 1 / span 2;
+    }
+
+    .command-center-layout[data-density="dense"] .zone-grid {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .command-center-layout[data-density="dense"] .zone-grid .build-card {
+        height: clamp(126px, 17vh, 152px);
+    }
+
+    .build-zone-bottom,
+    .command-center-layout[data-density="wide"] .build-zone-bottom,
+    .command-center-layout[data-density="dense"] .build-zone-bottom,
+    .command-center-layout.is-search .build-zone-bottom {
+        grid-column: 2;
         grid-row: 2;
     }
 
-    .bottom-grid {
-        grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-        grid-auto-rows: minmax(200px, auto);
+    .bottom-grid,
+    .command-center-layout[data-density="wide"] .bottom-grid {
+        grid-template-columns: minmax(0, 1fr);
         gap: 10px;
     }
 
-    .bottom-grid .build-card {
-        min-height: 200px;
+    .command-center-layout[data-density="dense"] .bottom-grid,
+    .command-center-layout.is-search .bottom-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-rows: minmax(124px, 1fr);
+        max-height: 44vh;
+        padding-right: 2px;
+    }
+
+    .build-zone-bottom .build-card {
+        min-height: 0;
+    }
+
+    #build-create-card {
+        height: 48px;
     }
 
     .glass-bubble.hero-bubble {
@@ -7199,7 +7474,12 @@ html { scroll-behavior: smooth; }
         white-space: nowrap;
     }
 
-    /* Единственная кнопка создания сборки живёт в главном баннере. */
+    /* Крупная карточка «+ Создать сборку» под баннером видна и в узком окне,
+       поэтому компактный дубль в шапке героя не нужен. */
+    #btn-create-build-compact {
+        display: none;
+    }
+
     .hero-play {
         flex: 0 0 104px;
         flex-direction: column;
@@ -7222,26 +7502,143 @@ html { scroll-behavior: smooth; }
     }
 }
 
-/* Узкое, но не совсем маленькое окно (900–1279px): тот же двухзонный набор,
-   только карточки компактнее, а ряд вспомогательных блоков складывается в
-   колонку — страница скроллится целиком. */
+/* Узкое, но не совсем маленькое окно (900–1279px): тот же набор блоков, что и в
+   развёрнутом, только боковые списки сборок превращаются в горизонтальные ленты
+   с прокруткой, а остальные — в компактную сетку под баннером. */
 @media (min-width: 900px) and (max-width: 1279px) {
-    .command-center-layout .command-actions {
-        grid-template-columns: 1fr;
+    /* Узкое окно показывает те же блоки, что и развёрнутое, только переставленными:
+       баннер слева, три карточки отдельной колонкой, ленты сборок справа, а кнопка
+       «+ Создать сборку» тянется на всю ширину. Всё помещается без прокрутки. */
+    .command-center-layout,
+    .command-center-layout[data-density="sparse"],
+    .command-center-layout[data-density="pair"],
+    .command-center-layout[data-density="wide"],
+    .command-center-layout[data-density="dense"],
+    .command-center-layout.is-search {
+        grid-template-columns: minmax(0, 1fr) minmax(150px, 186px);
+        grid-template-rows: minmax(0, auto) auto;
+        /* Фиксируем высоту баннера: иначе лента сборок вытягивает блок за нижний край. */
+        height: calc(100vh - 150px);
+        min-height: 430px;
         gap: 10px;
+    }
+
+    .command-center-layout .command-center,
+    .command-center-layout[data-density="sparse"] .command-center,
+    .command-center-layout[data-density="pair"] .command-center {
+        grid-column: 1;
+        grid-row: 1 / span 2;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(236px, 340px);
+        grid-template-rows: minmax(0, 1fr) auto auto;
+        grid-template-areas:
+            "hero   actions"
+            "status actions"
+            "create create";
+        gap: 10px;
+        min-height: 0;
+    }
+
+    .command-center-layout .glass-bubble.hero-bubble {
+        grid-area: hero;
+        min-height: 250px;
+        flex: 0 1 auto;
+    }
+
+    .command-center-layout .status-bubble {
+        grid-area: status;
+        min-height: 0;
+    }
+
+    .command-center-layout .command-actions {
+        grid-area: actions;
+        grid-template-columns: 1fr;
+        gap: 8px;
+        min-height: 0;
     }
 
     .command-center-layout .command-actions .glass-bubble {
         min-height: 104px;
         padding: 9px 11px 10px;
     }
+
+    #build-create-card {
+        grid-area: create;
+        height: 48px;
+        margin-bottom: 0;
+    }
+
+    .command-center-layout .build-zone-left {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .command-center-layout .build-zone-right {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    /* Иначе правила из блока (max-width: 1279px) дают обеим зонам span 2 в
+       колонку 2, и при 6–7+ сборках ленты наезжают друг на друга. */
+    .command-center-layout[data-density="wide"] .build-zone-left,
+    .command-center-layout[data-density="dense"] .build-zone-left,
+    .command-center-layout.is-search .build-zone-left {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .command-center-layout[data-density="wide"] .build-zone-right,
+    .command-center-layout[data-density="dense"] .build-zone-right,
+    .command-center-layout.is-search .build-zone-right {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .command-center-layout .build-zone-bottom,
+    .command-center-layout[data-density="wide"] .build-zone-bottom,
+    .command-center-layout[data-density="dense"] .build-zone-bottom,
+    .command-center-layout.is-search .build-zone-bottom {
+        grid-column: 1 / -1;
+        grid-row: 3;
+    }
+
+    /* Компактные ленты сборок: карточка не уже 145px, лишнее уходит в прокрутку. */
+    .command-center-layout .zone-grid {
+        grid-template-columns: minmax(145px, 1fr);
+        grid-auto-rows: clamp(106px, 15.5vh, 148px);
+        gap: 8px;
+        align-content: start;
+        overflow-x: hidden;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        padding-right: 2px;
+    }
+
+    .command-center-layout .zone-grid .build-card,
+    .command-center-layout[data-density="sparse"] .bottom-grid .build-card,
+    .command-center-layout[data-density="pair"] .bottom-grid .build-card {
+        min-width: 145px;
+        height: 100%;
+        min-height: 0;
+    }
+
+    .command-center-layout .bottom-grid,
+    .command-center-layout[data-density="wide"] .bottom-grid,
+    .command-center-layout[data-density="dense"] .bottom-grid,
+    .command-center-layout.is-search .bottom-grid {
+        grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
+        grid-auto-rows: minmax(124px, 1fr);
+        max-height: none;
+        overflow: visible;
+    }
 }
 
-/* Очень узкое окно: одна колонка, правая зона сборок скрывается, остальное —
-   сеткой ниже с прокруткой страницы. */
+/* Очень узкое окно: одна колонка, боковые зоны скрываются. */
 @media (max-width: 899px) {
     .command-center-layout {
         grid-template-columns: minmax(0, 1fr);
+        height: auto;
+        min-height: 0;
         grid-template-rows: auto auto;
     }
 
@@ -7249,18 +7646,29 @@ html { scroll-behavior: smooth; }
         overflow: visible;
     }
 
+    .command-center-layout .zone-grid .build-card {
+        min-height: 168px;
+    }
+
+    .command-center-layout .build-zone-left,
     .command-center-layout .build-zone-right {
         display: none;
     }
 
     .command-center,
-    .command-center-layout .build-zone-bottom {
+    .command-center-layout .build-zone-bottom,
+    .command-center-layout[data-density="wide"] .build-zone-bottom,
+    .command-center-layout[data-density="dense"] .build-zone-bottom,
+    .command-center-layout.is-search .build-zone-bottom {
         grid-column: 1;
     }
 
-    .command-center-layout .bottom-grid {
+    .command-center-layout .bottom-grid,
+    .command-center-layout[data-density="wide"] .bottom-grid,
+    .command-center-layout[data-density="dense"] .bottom-grid,
+    .command-center-layout.is-search .bottom-grid {
         grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
-        grid-auto-rows: minmax(148px, auto);
+        grid-auto-rows: minmax(148px, 1fr);
         max-height: none;
         overflow-y: visible;
     }

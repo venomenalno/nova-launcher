@@ -136,7 +136,11 @@
                         </div>
                     </header>
 
-                    <div class="command-center-layout">
+                    <div class="command-center-layout" data-density="sparse">
+                        <aside class="build-zone build-zone-left" aria-label="Сборки слева">
+                            <div class="builds-grid zone-grid" id="builds-zone-left"></div>
+                        </aside>
+
                         <div class="command-center">
                             <div class="glass-bubble hero-bubble">
                                 <div class="hero-info">
@@ -229,9 +233,13 @@
                                     </div>
                                 </div>
                             </div>
+
+                            <button class="build-card create" id="build-create-card" type="button" title="Создать сборку">
+                                <span class="build-info"><span class="build-plus">+</span><span class="build-name">Создать сборку</span></span>
+                            </button>
                         </div>
 
-                        <aside class="build-zone build-zone-right" aria-label="Три крупные сборки">
+                        <aside class="build-zone build-zone-right" aria-label="Сборки справа">
                             <div class="builds-grid zone-grid" id="builds-zone-right"></div>
                         </aside>
 
@@ -299,9 +307,11 @@
                                             <div class="identity-name" id="identity-name">Player</div>
                                             <span class="chip chip-success" id="identity-status">В СЕТИ</span>
                                         </div>
+                                        <div class="avatar-actions">
+                                            <button class="btn btn-outline btn-sm" id="btn-avatar-change" type="button">Сменить аватарку</button>
+                                        </div>
                                     </div>
-                                    <div class="avatar-actions">
-                                        <button class="btn btn-outline btn-sm" id="btn-avatar-change" type="button">Сменить аватарку</button>
+                                    <div class="avatar-actions avatar-actions-secondary">
                                         <button class="btn btn-outline btn-sm" id="btn-avatar-reset" type="button" hidden>Вернуть голову скина</button>
                                     </div>
                                     <p class="avatar-hint">PNG, JPG или WEBP до 5 МБ: изображение уменьшится до квадрата 128×128 и увидят все друзья.</p>

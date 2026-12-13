@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.0.4"
+APP_VERSION = "1.0.5"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -1188,13 +1188,24 @@ class Config:
         key = (nickname or "").strip().lower()
         return dict((self.data.get("account_identities") or {}).get(key) or {})
 
-    def remember_account(self, nickname: str, identity: dict[str, Any]) -> None:
-        """Keep the cloud credentials of an account this PC just proved it owns."""
+    def remember_account(
+        self, nickname: str, identity: dict[str, Any], *, force: bool = False
+    ) -> None:
+        """Keep the cloud credentials of an account this PC just proved it owns.
+
+        A nickname that already maps to another profile is never rewritten with
+        its id/secret/code/auth_user_id (switching and parking must not clobber
+        linked accounts).  Only an explicit login/restore that proved ownership
+        of this nickname passes ``force``.
+        """
         key = (nickname or "").strip().lower()
         stored = _clean_identity(identity)
         if not key or not stored["id"]:
             return
         accounts = dict(self.data.get("account_identities") or {})
+        prev = _clean_identity(accounts.get(key) or {})
+        if prev["id"] and prev["id"] != stored["id"] and not force:
+            return
         accounts.pop(key, None)
         accounts[key] = stored
         self.data["account_identities"] = dict(list(accounts.items())[-15:])

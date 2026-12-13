@@ -469,6 +469,7 @@
 
         // Сборки: создание и поиск
         $('#btn-create-build').addEventListener('click', openCreateBuildDialog);
+        $('#build-create-card').addEventListener('click', openCreateBuildDialog);
         const diskChip = $('#disk-chip');
         if (diskChip) {
             diskChip.setAttribute('role', 'button');
@@ -1705,16 +1706,45 @@
             </div>`;
     }
 
-    // Двухзонная Главная: первые 3 сборки стоят крупной колонкой справа от
-    // главного баннера, остальные — сеткой во всю ширину под ним. Страница
-    // прокручивается целиком, внутренних прокруток и «сплющенных» карточек нет.
+    // Плотность обложек вокруг командного центра: 1–3 / 4–5 / 6–7 / 8+.
+    // Порядок всегда тот же, что в списке сборок: карточка не «телепортируется»
+    // к активному центру, иначе сетка прыгает при каждом клике.
     function clusterBuilds(list) {
         const total = list.length;
-        if (!total) return { right: [], bottom: [] };
+        if (!total) return { left: [], right: [], bottom: [], density: 'empty' };
         if (window.matchMedia('(max-width: 899px)').matches) {
-            return { right: [], bottom: [...list] };
+            return { left: [], right: [], bottom: [...list], density: 'stack' };
         }
-        return { right: list.slice(0, 3), bottom: list.slice(3) };
+        if (total <= 3) {
+            return {
+                left: list.slice(0, 1),
+                right: list.slice(1, 2),
+                bottom: list.slice(2),
+                density: 'sparse',
+            };
+        }
+        if (total <= 5) {
+            return {
+                left: list.slice(0, 2),
+                right: list.slice(2, 4),
+                bottom: list.slice(4),
+                density: 'pair',
+            };
+        }
+        if (total <= 7) {
+            return {
+                left: list.slice(0, 2),
+                right: list.slice(2, 4),
+                bottom: list.slice(4),
+                density: 'wide',
+            };
+        }
+        return {
+            left: list.slice(0, 4),
+            right: list.slice(4, 8),
+            bottom: list.slice(8),
+            density: 'dense',
+        };
     }
 
     function renderBuildsGrid(builds, activeId) {
@@ -1725,8 +1755,14 @@
             if (!query) return true;
             return `${build.name || ''} ${build.mc_version || ''} ${build.loader_name || ''}`.toLowerCase().includes(query);
         });
+        const layout = $('.command-center-layout');
         const cluster = clusterBuilds(filtered);
+        if (layout) {
+            layout.classList.toggle('is-search', !!query);
+            layout.dataset.density = cluster.density;
+        }
         const cards = (list) => list.map((build) => buildCardMarkup(build, activeId)).join('');
+        $('#builds-zone-left').innerHTML = cards(cluster.left);
         $('#builds-zone-right').innerHTML = cards(cluster.right);
         // «Пока нет сборок» — только когда сборок действительно нет: пустая
         // нижняя зона при полном экране это не заглушка, а конец сетки.

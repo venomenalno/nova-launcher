@@ -854,8 +854,9 @@ class SupabaseAuth:
         self.config.friend_identity = identity
         # Map nickname -> credentials only while the local nickname really
         # belongs to this profile; _adopt/create re-park under the new nickname.
+        # Login/restore proved ownership, so it may refresh a stale mapping.
         if nickname and (not prev_id or prev_id == profile_id):
-            self.config.remember_account(nickname, identity)
+            self.config.remember_account(nickname, identity, force=True)
         self.config.save()
 
     # ------------------------------------------------- profile appearance
@@ -961,7 +962,8 @@ class SupabaseAuth:
         if nickname and validate_nickname(nickname)[0]:
             self.config.nickname = nickname
             self.config.add_nickname(nickname)
-            self.config.remember_account(nickname, self.config.friend_identity)
+            # Ownership proved through Supabase auth: refresh a stale mapping.
+            self.config.remember_account(nickname, self.config.friend_identity, force=True)
         self._apply_profile_prefs(profile, self.config.nickname)
         self.config.save()
         logger.info("Профиль восстановлен: %s", nickname or profile_id)
@@ -1172,7 +1174,9 @@ class SupabaseAuth:
         )
         self.config.nickname = nickname
         self.config.add_nickname(nickname)
-        self.config.remember_account(nickname, self.config.friend_identity)
+        # The cloud just issued this nickname to the signed-in user: the mapping
+        # under it (if any) is stale and may be replaced.
+        self.config.remember_account(nickname, self.config.friend_identity, force=True)
         self.config.save()
         logger.info("Создан аккаунт с привязкой %s: %s", channel, nickname)
         return {
