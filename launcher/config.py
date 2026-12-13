@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.0.3"
+APP_VERSION = "1.0.4"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -540,6 +540,9 @@ def _clean_identity(identity: Any) -> dict[str, Any]:
         "auth_user_id": auth_user_id,
         "auth_email": str(identity.get("auth_email") or "").strip()[:120],
         "recovery_saved": bool(identity.get("recovery_saved")),
+        # Each saved account keeps its own picture so switching profiles never
+        # leaks the previous account's custom avatar into the next one.
+        "avatar": str(identity.get("avatar") or "").strip()[:300000],
     }
 
 

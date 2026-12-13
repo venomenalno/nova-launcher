@@ -384,7 +384,8 @@ class FriendsService:
         messages = {
             "unauthorized": "Профиль не подтверждён. Перезапустите лаунчер или проверьте config.json.",
             "bad_secret": "Секрет профиля не совпадает. Возможно, config.json скопирован с другого ПК.",
-            "nickname_taken": "Этот никнейм уже занят в сети друзей. Выберите другой на Home.",
+            "nickname_taken": "Этот никнейм уже занят в сети друзей. Выберите другой на Главной "
+                              "или войдите в этот аккаунт через «Войти в аккаунт».",
             "invalid_nickname": "Никнейм не подходит: 3–16 латинских букв, цифр или _.",
             "code_taken": "Код друга уже занят. Лаунчер попробует сгенерировать новый.",
             "not_found": "Пользователь не найден.",
@@ -831,6 +832,15 @@ class SupabaseAuth:
         recovery_saved: bool,
     ) -> None:
         identity = self.config.friend_identity
+        nickname = str(self.config.nickname or "").strip()
+        prev_id = str(identity.get("id") or "")
+        # Before adopting a different profile, park the previous account's own
+        # credentials under its nickname: switching back later must reuse them
+        # instead of tripping over «никнейм уже занят».
+        if nickname and prev_id and prev_id != profile_id:
+            parked = dict(identity)
+            parked["avatar"] = self.config.custom_avatar
+            self.config.remember_account(nickname, parked)
         identity.update(
             {
                 "id": profile_id,
@@ -842,7 +852,10 @@ class SupabaseAuth:
             }
         )
         self.config.friend_identity = identity
-        self.config.remember_account(self.config.nickname, identity)
+        # Map nickname -> credentials only while the local nickname really
+        # belongs to this profile; _adopt/create re-park under the new nickname.
+        if nickname and (not prev_id or prev_id == profile_id):
+            self.config.remember_account(nickname, identity)
         self.config.save()
 
     # ------------------------------------------------- profile appearance
@@ -948,6 +961,7 @@ class SupabaseAuth:
         if nickname and validate_nickname(nickname)[0]:
             self.config.nickname = nickname
             self.config.add_nickname(nickname)
+            self.config.remember_account(nickname, self.config.friend_identity)
         self._apply_profile_prefs(profile, self.config.nickname)
         self.config.save()
         logger.info("Профиль восстановлен: %s", nickname or profile_id)
@@ -1158,6 +1172,7 @@ class SupabaseAuth:
         )
         self.config.nickname = nickname
         self.config.add_nickname(nickname)
+        self.config.remember_account(nickname, self.config.friend_identity)
         self.config.save()
         logger.info("Создан аккаунт с привязкой %s: %s", channel, nickname)
         return {

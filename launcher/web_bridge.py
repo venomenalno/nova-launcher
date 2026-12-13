@@ -849,6 +849,17 @@ class NovaBridge:
             return self._fail(message)
         name = value.strip()
         with self._lock:
+            old = str(self.config.nickname or "").strip()
+            if old and old.lower() != name.lower():
+                self._park_current_account_locked()
+                saved = self.config.account_identity(name)
+                current = self.config.friend_identity
+                if saved.get("id") and saved["id"] != current.get("id"):
+                    # A previously used account: switch to its own credentials,
+                    # otherwise nova_sync would rename the current profile and
+                    # the cloud would answer «никнейм уже занят».
+                    self.config.friend_identity = saved
+                    self.config.custom_avatar = str(saved.get("avatar") or "")
             self.config.nickname = name
             self.config.add_nickname(name)
         self._save()
@@ -860,6 +871,21 @@ class NovaBridge:
             history=self.config.nickname_history,
             avatar=self._avatar_data_url(),
         )
+
+    def _park_current_account_locked(self) -> bool:
+        """Store the active profile's credentials (and avatar) under its nickname.
+
+        Returns True when the saved mapping actually changed."""
+        nickname = str(self.config.nickname or "").strip()
+        identity = self.config.friend_identity
+        if not nickname or not identity.get("id"):
+            return False
+        identity = dict(identity)
+        identity["avatar"] = self.config.custom_avatar
+        if self.config.account_identity(nickname) == identity:
+            return False
+        self.config.remember_account(nickname, identity)
+        return True
 
     def _avatar_data_url(self) -> str:
         custom = self.config.custom_avatar
@@ -2902,11 +2928,20 @@ class NovaBridge:
                     self._friends_refreshing = False
                 logger.warning("Синхронизация друзей не удалась: %s", message)
             else:
+                parked = False
                 with self._lock:
                     self._friends_snapshot = snapshot
                     self._friends_error = ""
                     self._friends_synced_at = time.time()
                     self._friends_refreshing = False
+                    # Every successful sync proves this PC owns the account:
+                    # keep its nickname -> credentials mapping for later switching.
+                    parked = self._park_current_account_locked()
+                    if parked:
+                        try:
+                            self.config.save()
+                        except OSError:
+                            logger.debug("Не удалось сохранить привязку аккаунта", exc_info=True)
 
         threading.Thread(target=worker, name="nova-friends-sync", daemon=True).start()
 

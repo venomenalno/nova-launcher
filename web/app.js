@@ -91,6 +91,8 @@
         language: 'ru',
         friendHeads: {},
         chat: { selected: '', dialogs: [], unread: {}, unreadTotal: 0, lastMsg: {}, messages: {}, loaded: false, busy: false },
+        seenRequestIds: null,
+        seenMessageIds: null,
     };
 
     // ------------------------------------------------------------------ utils
@@ -402,11 +404,6 @@
             });
         }
 
-        $('#btn-hero-nickname').addEventListener('click', () => saveNickname($('#hero-nickname').value));
-        $('#hero-nickname').addEventListener('keydown', (event) => {
-            if (event.key === 'Enter') saveNickname($('#hero-nickname').value);
-        });
-
         document.addEventListener('click', (event) => {
             const pageLink = event.target.closest('[data-page-link]');
             if (pageLink) navigate(pageLink.dataset.pageLink);
@@ -472,7 +469,6 @@
 
         // Сборки: создание и поиск
         $('#btn-create-build').addEventListener('click', openCreateBuildDialog);
-        $('#build-create-card').addEventListener('click', openCreateBuildDialog);
         const diskChip = $('#disk-chip');
         if (diskChip) {
             diskChip.setAttribute('role', 'button');
@@ -668,7 +664,6 @@
                 state.theme = result.theme;
                 applyTheme(state.theme);
                 fillThemeControls();
-                toast('Палитра сброшена по умолчанию', 'info');
             }
         });
 
@@ -925,8 +920,6 @@
         avatar.style.backgroundImage = `url("${headSrc}")`;
         const heroHead = $('#hero-head');
         if (heroHead) heroHead.src = headSrc;
-        const heroNick = $('#hero-nickname');
-        if (heroNick && document.activeElement !== heroNick) heroNick.value = nickname;
         $('#greeting').textContent = `ПРИВЕТ, ${nickname.toUpperCase()}`;
         renderProfileMenu();
     }
@@ -1052,7 +1045,6 @@
             renderHome();
             renderFriends();
             resolveModal(false);
-            toast(`Оффлайн-ник: ${result.nickname}`, 'success');
         });
     }
 
@@ -1713,45 +1705,16 @@
             </div>`;
     }
 
-    // Плотность обложек вокруг командного центра: 1–3 / 4–5 / 6–7 / 8+.
-    // Порядок всегда тот же, что в списке сборок: карточка не «телепортируется»
-    // к активному центру, иначе сетка прыгает при каждом клике.
+    // Двухзонная Главная: первые 3 сборки стоят крупной колонкой справа от
+    // главного баннера, остальные — сеткой во всю ширину под ним. Страница
+    // прокручивается целиком, внутренних прокруток и «сплющенных» карточек нет.
     function clusterBuilds(list) {
         const total = list.length;
-        if (!total) return { left: [], right: [], bottom: [], density: 'empty' };
+        if (!total) return { right: [], bottom: [] };
         if (window.matchMedia('(max-width: 899px)').matches) {
-            return { left: [], right: [], bottom: [...list], density: 'stack' };
+            return { right: [], bottom: [...list] };
         }
-        if (total <= 3) {
-            return {
-                left: list.slice(0, 1),
-                right: list.slice(1, 2),
-                bottom: list.slice(2),
-                density: 'sparse',
-            };
-        }
-        if (total <= 5) {
-            return {
-                left: list.slice(0, 2),
-                right: list.slice(2, 4),
-                bottom: list.slice(4),
-                density: 'pair',
-            };
-        }
-        if (total <= 7) {
-            return {
-                left: list.slice(0, 2),
-                right: list.slice(2, 4),
-                bottom: list.slice(4),
-                density: 'wide',
-            };
-        }
-        return {
-            left: list.slice(0, 4),
-            right: list.slice(4, 8),
-            bottom: list.slice(8),
-            density: 'dense',
-        };
+        return { right: list.slice(0, 3), bottom: list.slice(3) };
     }
 
     function renderBuildsGrid(builds, activeId) {
@@ -1762,14 +1725,8 @@
             if (!query) return true;
             return `${build.name || ''} ${build.mc_version || ''} ${build.loader_name || ''}`.toLowerCase().includes(query);
         });
-        const layout = $('.command-center-layout');
         const cluster = clusterBuilds(filtered);
-        if (layout) {
-            layout.classList.toggle('is-search', !!query);
-            layout.dataset.density = cluster.density;
-        }
         const cards = (list) => list.map((build) => buildCardMarkup(build, activeId)).join('');
-        $('#builds-zone-left').innerHTML = cards(cluster.left);
         $('#builds-zone-right').innerHTML = cards(cluster.right);
         // «Пока нет сборок» — только когда сборок действительно нет: пустая
         // нижняя зона при полном экране это не заглушка, а конец сетки.
@@ -1819,7 +1776,6 @@
         renderSidebar();
         renderVersions();
         refreshModsForBuild(true);
-        toast(`Сборка выбрана: ${result.build.name}`, 'success');
     }
 
     function onBuildsGridClick(event) {
@@ -2571,7 +2527,6 @@
                 state.versions = event.data.versions;
                 renderVersions();
                 renderHome();
-                toast('Список версий обновлён', 'success');
             }
             return;
         }
@@ -2658,7 +2613,6 @@
         renderAccount();
         renderHome();
         renderFriends();
-        toast(`Оффлайн-ник: ${result.nickname}`, 'success');
     }
 
     function onGlobalAction(event) {
@@ -3086,7 +3040,6 @@
             }
             await applyProfileResult(result);
             navigate('home');
-            toast(`Сборка: ${result.profile.label || result.profile.installed_id}`, 'success');
             return;
         }
         const selectProfile = event.target.closest('[data-select-profile]');
@@ -3099,7 +3052,6 @@
             }
             await applyProfileResult(result);
             navigate('home');
-            toast(`Сборка: ${result.profile.label || result.profile.installed_id}`, 'success');
             return;
         }
         // Клик по установленной строке единого списка выбирает её сразу.
@@ -3115,7 +3067,6 @@
                 if (result.ok) {
                     await applyProfileResult(result);
                     navigate('home');
-                    toast(`Сборка: ${result.profile.label || result.profile.installed_id}`, 'success');
                 }
             }
             return;
@@ -3135,7 +3086,6 @@
             }
             await applyProfileResult(result);
             navigate('home');
-            toast(`Сборка: ${result.profile.label || result.profile.installed_id}`, 'success');
             return;
         }
         const installCombo = event.target.closest('[data-install-combo]');
@@ -3245,6 +3195,21 @@
         setup.style.display = configured ? 'none' : 'block';
         main.style.display = configured ? 'block' : 'none';
         mergeFriendAvatars(friends.friends);
+        // Входящая заявка в друзья — из «важных» событий, уведомляем, только
+        // когда список уже был загружен раньше и пользователь не на «Друзьях».
+        const requestIds = Array.isArray(friends.requests)
+            ? new Set(friends.requests.map((request) => request.id))
+            : null;
+        if (requestIds !== null) {
+            if (state.seenRequestIds !== null && state.page !== 'friends') {
+                let fresh = 0;
+                for (const id of requestIds) {
+                    if (!state.seenRequestIds.has(id)) fresh += 1;
+                }
+                if (fresh) toast(`Новая заявка в друзья${fresh > 1 ? ` (+${fresh})` : ''}`, 'info', 5200);
+            }
+            state.seenRequestIds = requestIds;
+        }
         const security = friends.security || {};
         const securityBadge = $('#security-badge');
         if (securityBadge) {
@@ -5878,6 +5843,15 @@
             }
             const selectionChanged = previous !== state.chat.selected;
             updateChatBadge();
+            // Новое сообщение от друга — уведомление, только когда пользователь
+            // не сам в чате; свои сообщения и первая загрузка молчат.
+            const incoming = newMessages.filter((message) => !message.mine);
+            if (state.seenMessageIds !== null && incoming.length && state.page !== 'chat') {
+                const names = [...new Set(incoming.map((message) => message.sender_nickname).filter(Boolean))];
+                const who = names.length === 1 ? ` от ${names[0]}` : '';
+                toast(`Новое сообщение${who}`, 'info', 5200);
+            }
+            state.seenMessageIds = true;
             if (state.page === 'chat') {
                 renderChatDialogs();
                 if (openedChanged || full || selectionChanged) renderChatMessages();
