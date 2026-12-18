@@ -6577,9 +6577,16 @@ html { scroll-behavior: smooth; }
 /* Главная: одна страница с общим скроллом. Первый экран: баннер 55% слева,
    квадратные карточки 45% справа; ниже — широкая «+ Создать сборку» и крупная
    сетка «Мои сборки» на всю ширину (без боковых колонок и внутреннего скролла). */
+/* v1.0.7 — два размера окна.
+   Маленькое (≤1380px): слева ~70% главный блок (баннер, «Сервер и друзья»,
+   «Популярные сборки», «Быстрые параметры», «+ Создать сборку»), справа ~30% —
+   вертикальный столбик из первых 3 полноразмерных карточек сборок; ниже при
+   прокрутке всей страницы — оставшиеся сборки крупной сеткой во всю ширину.
+   Большое (≥1381px): круговая компоновка — колонки сборок слева и справа от
+   центрального блока, «Мои сборки» скрыт. */
 .command-center-layout {
     display: grid;
-    grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
+    grid-template-columns: minmax(0, 7fr) minmax(0, 3fr);
     gap: 16px;
     align-items: start;
     /* Край сетки никогда не выходит за окно: ни меню слева, ни чип диска справа. */
@@ -6588,9 +6595,18 @@ html { scroll-behavior: smooth; }
     min-width: 0;
 }
 
-.command-center {
+.command-main-col {
     grid-column: 1;
     grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.command-center {
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -6600,8 +6616,6 @@ html { scroll-behavior: smooth; }
 }
 
 .command-actions {
-    grid-column: 2;
-    grid-row: 1;
     display: flex;
     flex-direction: column;
     gap: 12px;
@@ -6609,7 +6623,33 @@ html { scroll-behavior: smooth; }
 }
 
 #build-create-card {
-    grid-column: 1 / -1;
+    width: 100%;
+}
+
+/* Рейлы сборок: полноразмерные карточки столбиком, без внутреннего скролла
+   и без сплющивания высоты. */
+.builds-rail {
+    min-width: 0;
+    max-width: 100%;
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow: visible;
+}
+
+.builds-rail .build-card {
+    min-height: 230px;
+}
+
+.builds-rail-left,
+.builds-rail-right {
+    display: none;
+}
+
+.builds-rail-side {
+    grid-column: 2;
+    grid-row: 1;
 }
 
 .home-builds {
@@ -6624,11 +6664,11 @@ html { scroll-behavior: smooth; }
     margin: 10px 0 12px;
 }
 
-/* Крупная сетка всех сборок: карточки не сплющиваются и не имеют собственного
-   скролла — страница прокручивается целиком колёсиком мыши. */
+/* Крупная сетка остальных сборок: карточки не сплющиваются и не имеют
+   собственного скролла — страница прокручивается целиком колёсиком мыши. */
 .home-builds-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
     gap: 16px;
     overflow: visible;
     padding: 6px 0;
@@ -6643,11 +6683,16 @@ html { scroll-behavior: smooth; }
         grid-template-columns: minmax(0, 1fr);
     }
 
-    .command-center,
-    .command-actions,
-    #build-create-card,
+    .command-main-col,
+    .builds-rail-side,
     .home-builds {
         grid-column: 1;
+    }
+
+    /* В совсем узком окне столбик сборок справа теряется — JS кладёт все
+       сборки в сетку ниже (см. renderBuildsGrid). */
+    .builds-rail-side {
+        display: none;
     }
 }
 
@@ -7028,7 +7073,6 @@ html { scroll-behavior: smooth; }
     }
 
     .command-center-layout {
-        grid-template-columns: minmax(0, 55fr) minmax(0, 45fr);
         gap: 18px;
     }
 
@@ -7040,6 +7084,46 @@ html { scroll-behavior: smooth; }
     #build-create-card {
         height: 56px;
         margin-bottom: 12px;
+    }
+}
+
+/* Развёрнутое окно (≥1381px): круговая компоновка — колонки сборок слева и
+   справа от центрального блока (баннер + квадратные карточки), «Мои сборки»
+   внизу скрыт. */
+@media (min-width: 1381px) {
+    .command-center-layout {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 2.6fr) minmax(0, 1fr);
+    }
+
+    .builds-rail-left {
+        display: flex;
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .command-main-col {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .builds-rail-right {
+        display: flex;
+        grid-column: 3;
+        grid-row: 1;
+    }
+
+    .builds-rail-side {
+        display: none;
+    }
+
+    .home-builds {
+        display: none;
+    }
+
+    .command-actions {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 14px;
     }
 }
 
@@ -7303,7 +7387,7 @@ html { scroll-behavior: smooth; }
    развёрнутом, только боковые списки сборок превращаются в горизонтальные ленты
    с прокруткой, а остальные — в компактную сетку под баннером. */
 /* Узкое окно (900–1279px): тот же состав, что и в развёрнутом, только плотнее:
-   баннер слева, колонка квадратных карточек справа, крупная сетка ниже. */
+   слева главный блок, справа столбик из первых 3 сборок, остальные сеткой ниже. */
 @media (min-width: 900px) and (max-width: 1279px) {
     .command-center-layout .glass-bubble.hero-bubble {
         min-height: 250px;

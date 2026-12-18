@@ -513,6 +513,13 @@
             grid.addEventListener('contextmenu', onBuildsGridContextMenu);
         }
 
+        // Пересобираем раздачу сборок по рейлам при пересечении порогов компоновки.
+        for (const query of ['(min-width: 1381px)', '(min-width: 1101px)']) {
+            window.matchMedia(query).addEventListener('change', () => {
+                renderBuildsGrid(state.builds, state.activeBuildId);
+            });
+        }
+
         // Быстрые параметры (делегирование)
         document.addEventListener('click', (event) => {
             const btn = event.target.closest('[data-action]');
@@ -1546,7 +1553,7 @@
         });
     }
     function renderSidebar() {
-        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.6'} · портативный режим`;
+        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.7'} · портативный режим`;
         const label = state.profile ? (state.profile.label || state.profile.mc_version || state.profile.installed_id) : '';
         $('#sidebar-version').textContent = label ? `Сборка: ${label}` : 'Сборка не выбрана';
     }
@@ -1714,9 +1721,32 @@
             if (!query) return true;
             return `${build.name || ''} ${build.mc_version || ''} ${build.loader_name || ''}`.toLowerCase().includes(query);
         });
-        grid.innerHTML = filtered.length
-            ? filtered.map((build) => buildCardMarkup(build, activeId)).join('')
-            : `<div class="empty-state">${query ? 'Сборок не найдено' : 'Пока нет сборок'}</div>`;
+        const cards = filtered.map((build) => buildCardMarkup(build, activeId));
+        const emptyHtml = `<div class="empty-state">${query ? 'Сборок не найдено' : 'Пока нет сборок'}</div>`;
+        const railLeft = $('#builds-rail-left');
+        const railRight = $('#builds-rail-right');
+        const railSide = $('#builds-rail-side');
+        if (window.matchMedia('(min-width: 1381px)').matches) {
+            // Круговая компоновка: колонки сборок слева и справа от центра.
+            const half = Math.ceil(cards.length / 2);
+            if (railLeft) railLeft.innerHTML = cards.slice(0, half).join('');
+            if (railRight) railRight.innerHTML = cards.slice(half).join('');
+            if (railSide) railSide.innerHTML = '';
+            grid.innerHTML = cards.join('') || emptyHtml;
+        } else {
+            if (railLeft) railLeft.innerHTML = '';
+            if (railRight) railRight.innerHTML = '';
+            if (window.matchMedia('(min-width: 1101px)').matches && railSide) {
+                // Маленькое окно: первые 3 сборки — вертикальным столбиком справа,
+                // остальные — крупной сеткой ниже (скроллится вся страница).
+                railSide.innerHTML = cards.slice(0, 3).join('');
+                grid.innerHTML = cards.slice(3).join('');
+            } else {
+                if (railSide) railSide.innerHTML = '';
+                grid.innerHTML = cards.join('');
+            }
+            if (!grid.innerHTML.trim()) grid.innerHTML = emptyHtml;
+        }
         renderPopularBuilds(builds);
         showBuildWallpaper(activeId);
     }
@@ -1739,8 +1769,10 @@
     }
 
     function scrollToBuilds() {
+        // В круговой компоновке (≥1381px) блок «Мои сборки» скрыт — сборки уже на экране.
         const grid = $('#home-builds');
-        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        if (grid && grid.offsetParent !== null) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        else document.querySelector('#page-home .command-center-layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function onBuildSearch() {
@@ -4227,7 +4259,7 @@
         $('#java-path').textContent = java ? java.path : `${system.game_dir || ''}\\runtime`;
         $('#setting-minimize').checked = Boolean(system.minimize_on_launch);
         $('#setting-skins').checked = Boolean(system.skins_enabled);
-        $('#settings-version').textContent = `v${system.app_version || '1.0.6'} · портативная установка · config.json рядом с .exe`;
+        $('#settings-version').textContent = `v${system.app_version || '1.0.7'} · портативная установка · config.json рядом с .exe`;
         renderHome();
     }
 
