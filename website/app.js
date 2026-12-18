@@ -9,7 +9,7 @@
 /* ===================================================================== */
 const RELEASE_CONFIG = {
     // Current release shown on the page.
-    version: "1.0.5",
+    version: "1.0.6",
 
     // "owner/name" of the GitHub repo used to build download links and
     // (optionally) to follow the latest published release.

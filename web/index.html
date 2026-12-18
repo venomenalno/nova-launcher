@@ -74,7 +74,7 @@
                 <div class="sidebar-version" id="sidebar-version">Сборка: —</div>
 
                 <div class="sidebar-footer">
-                    <span id="app-version">v1.0.3 · портативный режим</span>
+                    <span id="app-version">v1.0.6 · портативный режим</span>
                 </div>
             </div>
                 </aside>
@@ -136,11 +136,7 @@
                         </div>
                     </header>
 
-                    <div class="command-center-layout" data-density="sparse">
-                        <aside class="build-zone build-zone-left" aria-label="Сборки слева">
-                            <div class="builds-grid zone-grid" id="builds-zone-left"></div>
-                        </aside>
-
+                    <div class="command-center-layout">
                         <div class="command-center">
                             <div class="glass-bubble hero-bubble">
                                 <div class="hero-info">
@@ -200,8 +196,9 @@
                                     <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>✕ Отмена</button>
                                 </div>
                             </div>
+                        </div>
 
-                            <div class="command-actions">
+                        <div class="command-actions">
                                 <div class="glass-bubble server-bubble">
                                     <h3 class="bubble-title">Сервер и друзья</h3>
                                     <div class="server-line" id="home-server-status">Сервер не запущен</div>
@@ -234,18 +231,14 @@
                                 </div>
                             </div>
 
-                            <button class="build-card create" id="build-create-card" type="button" title="Создать сборку">
-                                <span class="build-info"><span class="build-plus">+</span><span class="build-name">Создать сборку</span></span>
-                            </button>
-                        </div>
+                        <button class="build-card create" id="build-create-card" type="button" title="Создать сборку">
+                            <span class="build-info"><span class="build-plus">+</span><span class="build-name">Создать сборку</span></span>
+                        </button>
 
-                        <aside class="build-zone build-zone-right" aria-label="Сборки справа">
-                            <div class="builds-grid zone-grid" id="builds-zone-right"></div>
-                        </aside>
-
-                        <aside class="build-zone build-zone-bottom" aria-label="Остальные сборки">
-                            <div class="builds-grid bottom-grid" id="builds-zone-bottom"></div>
-                        </aside>
+                        <section class="home-builds" id="home-builds" aria-label="Мои сборки">
+                            <h2 class="home-builds-title">Мои сборки</h2>
+                            <div class="builds-grid home-builds-grid" id="builds-zone-all"></div>
+                        </section>
                     </div>
                 </div>
             </section>
@@ -874,7 +867,7 @@
                             </div>
                         </div>
 
-                        <p class="app-footer-version" id="settings-version">v1.0.3 · портативная установка · config.json рядом с .exe</p>
+                        <p class="app-footer-version" id="settings-version">v1.0.6 · портативная установка · config.json рядом с .exe</p>
                     </div>
                 </div>
             </section>

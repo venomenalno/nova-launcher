@@ -1546,7 +1546,7 @@
         });
     }
     function renderSidebar() {
-        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.3'} · портативный режим`;
+        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.6'} · портативный режим`;
         const label = state.profile ? (state.profile.label || state.profile.mc_version || state.profile.installed_id) : '';
         $('#sidebar-version').textContent = label ? `Сборка: ${label}` : 'Сборка не выбрана';
     }
@@ -1706,68 +1706,17 @@
             </div>`;
     }
 
-    // Плотность обложек вокруг командного центра: 1–3 / 4–5 / 6–7 / 8+.
-    // Порядок всегда тот же, что в списке сборок: карточка не «телепортируется»
-    // к активному центру, иначе сетка прыгает при каждом клике.
-    function clusterBuilds(list) {
-        const total = list.length;
-        if (!total) return { left: [], right: [], bottom: [], density: 'empty' };
-        if (window.matchMedia('(max-width: 899px)').matches) {
-            return { left: [], right: [], bottom: [...list], density: 'stack' };
-        }
-        if (total <= 3) {
-            return {
-                left: list.slice(0, 1),
-                right: list.slice(1, 2),
-                bottom: list.slice(2),
-                density: 'sparse',
-            };
-        }
-        if (total <= 5) {
-            return {
-                left: list.slice(0, 2),
-                right: list.slice(2, 4),
-                bottom: list.slice(4),
-                density: 'pair',
-            };
-        }
-        if (total <= 7) {
-            return {
-                left: list.slice(0, 2),
-                right: list.slice(2, 4),
-                bottom: list.slice(4),
-                density: 'wide',
-            };
-        }
-        return {
-            left: list.slice(0, 4),
-            right: list.slice(4, 8),
-            bottom: list.slice(8),
-            density: 'dense',
-        };
-    }
-
     function renderBuildsGrid(builds, activeId) {
-        const zoneBottom = $('#builds-zone-bottom');
-        if (!zoneBottom) return;
+        const grid = $('#builds-zone-all');
+        if (!grid) return;
         const query = (state.buildQuery || '').trim().toLowerCase();
         const filtered = builds.filter((build) => {
             if (!query) return true;
             return `${build.name || ''} ${build.mc_version || ''} ${build.loader_name || ''}`.toLowerCase().includes(query);
         });
-        const layout = $('.command-center-layout');
-        const cluster = clusterBuilds(filtered);
-        if (layout) {
-            layout.classList.toggle('is-search', !!query);
-            layout.dataset.density = cluster.density;
-        }
-        const cards = (list) => list.map((build) => buildCardMarkup(build, activeId)).join('');
-        $('#builds-zone-left').innerHTML = cards(cluster.left);
-        $('#builds-zone-right').innerHTML = cards(cluster.right);
-        // «Пока нет сборок» — только когда сборок действительно нет: пустая
-        // нижняя зона при полном экране это не заглушка, а конец сетки.
-        zoneBottom.innerHTML = cards(cluster.bottom)
-            || (filtered.length ? '' : `<div class="empty-state">${query ? 'Сборок не найдено' : 'Пока нет сборок'}</div>`);
+        grid.innerHTML = filtered.length
+            ? filtered.map((build) => buildCardMarkup(build, activeId)).join('')
+            : `<div class="empty-state">${query ? 'Сборок не найдено' : 'Пока нет сборок'}</div>`;
         renderPopularBuilds(builds);
         showBuildWallpaper(activeId);
     }
@@ -1790,8 +1739,8 @@
     }
 
     function scrollToBuilds() {
-        const layout = $('.command-center-layout');
-        if (layout) layout.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        const grid = $('#home-builds');
+        if (grid) grid.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
 
     function onBuildSearch() {
@@ -4278,7 +4227,7 @@
         $('#java-path').textContent = java ? java.path : `${system.game_dir || ''}\\runtime`;
         $('#setting-minimize').checked = Boolean(system.minimize_on_launch);
         $('#setting-skins').checked = Boolean(system.skins_enabled);
-        $('#settings-version').textContent = `v${system.app_version || '1.0.3'} · портативная установка · config.json рядом с .exe`;
+        $('#settings-version').textContent = `v${system.app_version || '1.0.6'} · портативная установка · config.json рядом с .exe`;
         renderHome();
     }
 
@@ -5806,6 +5755,34 @@
         return date.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
     };
 
+    const chatFullStamp = (iso) => {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return '';
+        const pad = (value) => String(value).padStart(2, '0');
+        return `${pad(date.getDate())}.${pad(date.getMonth() + 1)}.${date.getFullYear()}, ${pad(date.getHours())}:${pad(date.getMinutes())}`;
+    };
+
+    const chatDayKey = (iso) => {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return '';
+        const pad = (value) => String(value).padStart(2, '0');
+        return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+    };
+
+    const chatDayLabel = (iso) => {
+        const date = new Date(iso);
+        if (Number.isNaN(date.getTime())) return '';
+        const localKey = (d) => `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        const today = new Date();
+        const yesterday = new Date();
+        yesterday.setDate(yesterday.getDate() - 1);
+        if (localKey(date) === localKey(today)) return 'Сегодня';
+        if (localKey(date) === localKey(yesterday)) return 'Вчера';
+        let label = date.toLocaleDateString('ru-RU', { day: 'numeric', month: 'long' });
+        if (date.getFullYear() !== today.getFullYear()) label += ` ${date.getFullYear()}`;
+        return label;
+    };
+
     async function onChatShow() {
         if (!state.chat.loaded) {
             await pollChat(true);
@@ -5990,7 +5967,14 @@
             wrap.innerHTML = '<div class="chat-empty">Сообщений пока нет — напишите первым!</div>';
             return;
         }
-        wrap.innerHTML = messages.map((message) => {
+        let html = '';
+        let prevDay = '';
+        for (const message of messages) {
+            const day = chatDayKey(message.created_at);
+            if (day && day !== prevDay) {
+                html += `<div class="chat-day-sep"><span>${escapeHtml(chatDayLabel(message.created_at))}</span></div>`;
+                prevDay = day;
+            }
             const mine = message.mine;
             const avatar = mine
                 ? (state.account.avatar
@@ -5999,14 +5983,15 @@
                 : (chatAvatarFor(message.sender_nickname)
                     ? `<img class="cm-avatar" src="${chatAvatarFor(message.sender_nickname)}" alt="" loading="lazy">`
                     : `<span class="cm-avatar cm-letter">${escapeHtml((message.sender_nickname || '?').slice(0, 1).toUpperCase())}</span>`);
-            return `<div class="chat-msg ${mine ? 'mine' : 'other'}">
+            html += `<div class="chat-msg ${mine ? 'mine' : 'other'}">
                 ${avatar}
                 <div class="cm-bubble">
-                    <div class="cm-head"><span class="cm-nick">${escapeHtml(message.sender_nickname)}</span><span class="cm-time">${chatTime(message.created_at)}</span></div>
+                    <div class="cm-head"><span class="cm-nick">${escapeHtml(message.sender_nickname)}</span><span class="cm-time" title="${chatFullStamp(message.created_at)}">${chatTime(message.created_at)}</span></div>
                     <div class="cm-body">${escapeHtml(message.body)}</div>
                 </div>
             </div>`;
-        }).join('');
+        }
+        wrap.innerHTML = html;
         wrap.scrollTop = wrap.scrollHeight;
     }
 
