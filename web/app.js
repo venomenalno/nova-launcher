@@ -681,7 +681,7 @@
             document.getElementById(id).addEventListener('input', (event) => {
                 if (!state.theme) state.theme = { name: 'custom', colors: {} };
                 state.theme.name = 'custom';
-                state.theme.colors = Object.assign({ gradient_top: '#1E3557', background: '#0D1420', accent: '#00D4FF' }, state.theme.colors || {}, { [key]: event.target.value });
+                state.theme.colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, state.theme.colors || {}, { [key]: event.target.value });
                 applyTheme(state.theme);
                 if (key === 'accent') updatePaletteControls();
                 $('#custom-theme-row').style.display = 'flex';
@@ -696,7 +696,7 @@
             });
         });
         $('#btn-theme-reset').addEventListener('click', async () => {
-            const result = await call('set_theme', 'custom', { gradient_top: '#1E3557', background: '#0D1420', accent: '#00D4FF', sidebar_bg: '#131C2E' });
+            const result = await call('set_theme', 'dark', { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff', sidebar_bg: '#0f0f11' });
             if (result.ok) {
                 state.theme = result.theme;
                 applyTheme(state.theme);
@@ -1632,7 +1632,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.1'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.2'} · портативный режим`;
     }
 
     function renderHome() {
@@ -1895,19 +1895,21 @@
         }
         // Один клик делает всё сразу: обои Главной + название на баннере мгновенно,
         // выбор активной сборки для ▶ и вкладки «Моды» — в фоне.
-        showBuildWallpaper(card.dataset.buildId);
+        showBuildWallpaper(card.dataset.buildId, event);
         selectBuild(card.dataset.buildId);
     }
 
     // Обложка сборки становится фоном Главной и главного баннера.
-    function showBuildWallpaper(buildId) {
+    function showBuildWallpaper(buildId, origin) {
         const page = $('#page-home');
         const layer = $('#home-wallpaper');
+        const media = $('#home-wallpaper-img');
         if (!page || !layer) return;
         const build = (state.builds || []).find((item) => item.id === buildId);
         if (!build) {
             if (!state.wallpaperBuildId) return;
             page.classList.remove('has-wallpaper');
+            layer.classList.remove('is-rippling');
             const banner = $('#hero-banner');
             if (banner) banner.classList.remove('visible');
             state.wallpaperBuildId = '';
@@ -1916,17 +1918,47 @@
         }
         // Covers are cached next to the exe; over http(s) a file:// URL is unreadable.
         const source = coverForBuild(build);
-        if (state.wallpaperBuildId === build.id && page.classList.contains('has-wallpaper') && source === state.wallpaperSource) return;
         const safe = source.replace(/['"\\()]/g, '');
-        page.style.setProperty('--hero-cover', `url('${safe}')`);
-        layer.style.backgroundImage = `url('${safe}')`;
+        const same = state.wallpaperBuildId === build.id
+            && page.classList.contains('has-wallpaper')
+            && source === state.wallpaperSource;
+
+        // Liquid Ripple origin: the click point (or the page centre when triggered by code).
+        const hasOrigin = Boolean(origin && typeof origin.clientX === 'number' && (origin.clientX || origin.clientY));
+        if (hasOrigin || !same) {
+            const rect = page.getBoundingClientRect();
+            let rx = 50;
+            let ry = 50;
+            if (hasOrigin) {
+                rx = ((origin.clientX - rect.left) / Math.max(1, rect.width)) * 100;
+                ry = ((origin.clientY - rect.top) / Math.max(1, rect.height)) * 100;
+            }
+            layer.style.setProperty('--rx', `${rx.toFixed(2)}%`);
+            layer.style.setProperty('--ry', `${ry.toFixed(2)}%`);
+        }
+
+        if (!same) {
+            const url = `url('${safe}')`;
+            page.style.setProperty('--hero-cover', url);
+            if (media) media.style.backgroundImage = url;
+            else layer.style.backgroundImage = url;
+            const name = $('#hero-banner-name');
+            const version = $('#hero-banner-version');
+            if (name) name.textContent = build.name || '';
+            if (version) version.textContent = `Minecraft ${build.mc_version || ''}`;
+            const banner = $('#hero-banner');
+            if (banner) banner.classList.add('visible');
+        }
         page.classList.add('has-wallpaper');
-        const name = $('#hero-banner-name');
-        const version = $('#hero-banner-version');
-        if (name) name.textContent = build.name || '';
-        if (version) version.textContent = `Minecraft ${build.mc_version || ''}`;
-        const banner = $('#hero-banner');
-        if (banner) banner.classList.add('visible');
+
+        // Replay the 0.65s drop expansion from the new origin (only for a real click
+        // or a new cover — background refreshes must not restart it from the centre).
+        if (hasOrigin || !same) {
+            layer.classList.remove('is-rippling');
+            void layer.offsetWidth;
+            layer.classList.add('is-rippling');
+        }
+
         state.wallpaperBuildId = build.id;
         state.wallpaperSource = source;
     }
@@ -4548,18 +4580,20 @@
         if (!theme) return;
         const root = document.documentElement;
         const name = theme.name || 'dark';
-        const colors = Object.assign({ gradient_top: '#1E3557', background: '#0D1420', accent: '#00D4FF' }, theme.colors || {});
+        const colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, theme.colors || {});
         root.dataset.theme = name;
+        // A white graphite accent is invisible on the light palette: fall back to ink.
+        const accentColor = name === 'light' && luminance(colors.accent) > 0.8 ? '#16202E' : colors.accent;
         root.style.setProperty('--c-grad', colors.gradient_top);
         root.style.setProperty('--c-bg', colors.background);
-        root.style.setProperty('--c-accent', colors.accent);
+        root.style.setProperty('--c-accent', accentColor);
 
         const light = luminance(colors.background) > 0.55;
         const fg = light ? '#16202E' : '#F0F4FA';
         root.style.setProperty('--theme-fg', fg);
         const sidebarBg = name === 'custom'
             ? (colors.sidebar_bg || mixHex(colors.background, '#000000', 0.35))
-            : (name === 'light' ? '#EDF2F8' : '#131C2E');
+            : (name === 'light' ? '#EDF2F8' : '#0f0f11');
         root.style.setProperty('--sidebar-bg', sidebarBg);
         root.style.setProperty('--theme-fg-muted', mixHex(colors.background, fg, 0.72));
         root.style.setProperty('--theme-fg-dim', mixHex(colors.background, fg, 0.5));
@@ -4571,7 +4605,7 @@
         root.style.setProperty('--theme-input', light ? mixHex(colors.background, '#ffffff', 0.55) : mixHex(colors.background, '#000000', 0.18));
         root.style.setProperty('--theme-primary', light ? '#16202E' : '#FFFFFF');
         root.style.setProperty('--theme-primary-text', light ? '#FFFFFF' : '#0A0E16');
-        root.style.setProperty('--theme-accent-text', luminance(colors.accent) > 0.6 ? '#0A0E16' : '#FFFFFF');
+        root.style.setProperty('--theme-accent-text', luminance(accentColor) > 0.6 ? '#0A0E16' : '#FFFFFF');
     }
 
     function fillThemeControls() {
@@ -4582,16 +4616,16 @@
         });
         $('#custom-theme-row').style.display = state.theme.name === 'custom' ? 'flex' : 'none';
         const colors = state.theme.colors || {};
-        $('#theme-c-grad').value = colors.gradient_top || '#1E3557';
-        $('#theme-c-bg').value = colors.background || '#0D1420';
-        $('#theme-c-accent').value = colors.accent || '#00D4FF';
-        $('#theme-c-sidebar').value = colors.sidebar_bg || '#131C2E';
+        $('#theme-c-grad').value = colors.gradient_top || '#0b0b0d';
+        $('#theme-c-bg').value = colors.background || '#0b0b0d';
+        $('#theme-c-accent').value = colors.accent || '#ffffff';
+        $('#theme-c-sidebar').value = colors.sidebar_bg || '#0f0f11';
         updatePaletteControls();
     }
 
     // ---------------------------------------------------------- accent palette
 
-    const DEFAULT_ACCENT = '#00D4FF';
+    const DEFAULT_ACCENT = '#ffffff';
 
     function hexToHsl(hex) {
         const { r, g, b } = hexToRgb(hex);
@@ -4659,7 +4693,7 @@
         if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
         if (!state.theme) state.theme = { name: 'dark', colors: {} };
         state.theme.colors = Object.assign(
-            { gradient_top: '#1E3557', background: '#0D1420', accent: DEFAULT_ACCENT },
+            { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: DEFAULT_ACCENT },
             state.theme.colors || {},
             { accent },
         );

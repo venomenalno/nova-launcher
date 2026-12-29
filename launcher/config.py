@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.1.1"
+APP_VERSION = "1.1.2"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -280,9 +280,9 @@ DEFAULT_CONFIG: dict[str, Any] = {
     # UI theme: dark (Aurora Midnight) / light (Aurora Daylight) / custom palette.
     "theme": "dark",
     "custom_theme": {
-        "gradient_top": "#1E3557",
-        "background": "#0D1420",
-        "accent": "#00D4FF",
+        "gradient_top": "#0b0b0d",
+        "background": "#0b0b0d",
+        "accent": "#ffffff",
     },
     # Skin gallery state.  Favorites/added skins survive restarts; the applied
     # card is stored separately so the button can show "Применено ✓" again.
