@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.1.3"
+APP_VERSION = "1.2.0"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -284,6 +284,8 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "background": "#0b0b0d",
         "accent": "#ffffff",
     },
+    # Curated palette tinting the active theme ("" = plain graphite / soft light).
+    "palette": "",
     # Skin gallery state.  Favorites/added skins survive restarts; the applied
     # card is stored separately so the button can show "Применено ✓" again.
     "skin_favorites": [],
@@ -750,6 +752,7 @@ class Config:
                 value = fallback
             clean_colors[key] = value
         self.data["custom_theme"] = clean_colors
+        self.data["palette"] = str(self.data.get("palette") or "").strip()[:16]
 
         self.data["skin_favorites"] = _clean_list(self.data.get("skin_favorites"), 300, 80)
         self.data["skin_added"] = _clean_list(self.data.get("skin_added"), 300, 80)
@@ -1010,6 +1013,15 @@ class Config:
             raw = str(colors.get(key) or "").strip()
             colors[key] = raw if re.fullmatch(r"#[0-9a-fA-F]{6}", raw) else fallback
         self.data["custom_theme"] = colors
+
+    @property
+    def palette(self) -> str:
+        return str(self.data.get("palette") or "")
+
+    @palette.setter
+    def palette(self, value: str) -> None:
+        cleaned = str(value or "").strip()[:16]
+        self.data["palette"] = cleaned
 
     @property
     def skin_favorites(self) -> list[str]:

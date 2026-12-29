@@ -9227,3 +9227,444 @@ html[data-scheme="light"] .build-card .chip-loader.loader-fabric { background: r
 html[data-scheme="light"] .build-card .chip-loader.loader-forge,
 html[data-scheme="light"] .build-card .chip-loader.loader-forgeoptifine { background: rgba(190, 110, 50, 0.14); border-color: rgba(190, 110, 50, 0.28); color: #8a4a1c; }
 html[data-scheme="light"] .build-card .chip-loader.loader-neoforge { background: rgba(190, 150, 30, 0.14); border-color: rgba(190, 150, 30, 0.28); color: #7d6112; }
+
+/* =====================================================================
+   NOVA v1.2.0 — macOS-grade design system
+   ===================================================================== */
+:root {
+    --r-panel: 20px;
+    --r-card: 14px;
+    --r-field: 10px;
+    --ease-mac: cubic-bezier(0.22, 1, 0.36, 1);
+    --t-mac: all 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+    --lg-blur: blur(20px) saturate(160%);
+    --lg-edge: rgba(255, 255, 255, 0.14);
+    --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 12px 32px rgba(0, 0, 0, 0.32);
+}
+html[data-scheme="light"] {
+    --lg-edge: rgba(22, 32, 46, 0.12);
+    --lg-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 12px 32px rgba(22, 32, 46, 0.1);
+    --glass-bg: rgba(255, 255, 255, 0.74);
+    --glass-bg-strong: rgba(255, 255, 255, 0.86);
+}
+
+/* Thin, quiet scrollbars everywhere */
+*::-webkit-scrollbar { width: 6px; height: 6px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+    background: rgba(255, 255, 255, 0.18);
+    border-radius: 999px;
+}
+*::-webkit-scrollbar-thumb:hover { background: rgba(255, 255, 255, 0.32); }
+*::-webkit-scrollbar-corner { background: transparent; }
+html[data-scheme="light"] *::-webkit-scrollbar-thumb { background: rgba(22, 32, 46, 0.22); }
+html[data-scheme="light"] *::-webkit-scrollbar-thumb:hover { background: rgba(22, 32, 46, 0.34); }
+.sidebar-inner, .page-container, .chat-messages, .mods-list, .versions-list, .server-log, .chat-dialog-list {
+    scrollbar-width: thin;
+}
+
+/* Radius scale: 20 panels · 14 cards & buttons · 10 fields & badges */
+.card,
+.chat-shell,
+.sidebar-island,
+#page-home .glass-bubble,
+.hero-bubble,
+.modal,
+.profile-popover,
+.disk-popover,
+.toast,
+.filter-panel,
+.mods-toolbar,
+.versions-toolbar {
+    border-radius: var(--r-panel) !important;
+}
+.build-card,
+.skin-card,
+.version-row,
+.segmented,
+.btn,
+.play-button,
+.setup-steps,
+.card-alt {
+    border-radius: var(--r-card) !important;
+}
+.form-input,
+.form-select,
+.chip,
+.version-badge,
+.nav-badge,
+.segmented .seg-btn,
+.category-pill,
+.avatar-actions .btn-sm {
+    border-radius: var(--r-field) !important;
+}
+
+/* Gentle macOS motion */
+.btn,
+.icon-btn,
+.card,
+.build-card,
+.skin-card,
+.version-row,
+.nav-btn,
+.seg-btn,
+.category-pill,
+.profile-popover-item,
+.chat-dialog,
+.friend-row,
+.tunnel-option,
+.form-input,
+.form-select,
+.switch-slider {
+    transition: var(--t-mac) !important;
+}
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.category-pill:active,
+.seg-btn:active,
+.nav-btn:active,
+.profile-popover-item:active { transform: scale(0.985) !important; }
+
+/* Page switch + modal entrance */
+.page.active { animation: novaPageIn 0.28s var(--ease-mac) both; }
+@keyframes novaPageIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+}
+.modal-overlay { animation: novaOverlayIn 0.2s ease both; }
+@keyframes novaOverlayIn { from { opacity: 0; } to { opacity: 1; } }
+.modal { animation: novaModalIn 0.24s var(--ease-mac) both; }
+@keyframes novaModalIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.985); }
+    to { opacity: 1; transform: none; }
+}
+
+/* =====================================================================
+   Sidebar → two floating glass islands
+   ===================================================================== */
+html body .sidebar {
+    background: transparent !important;
+    border-right: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+html body .sidebar::before { display: none !important; }
+html body .sidebar .sidebar-inner {
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: space-between !important;
+    gap: 16px !important;
+    height: 100%;
+    padding: 14px 12px !important;
+    overflow: visible !important;
+    background: none !important;
+}
+html body .sidebar .sidebar-island {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    flex: 0 0 auto;
+    padding: 8px;
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+    backdrop-filter: var(--lg-blur) !important;
+    border: 1px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow) !important;
+    overflow: visible;
+}
+html body .sidebar .sidebar-island.island-top { gap: 2px; }
+html body .sidebar .sidebar-island > .glass-bubble {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html body .sidebar .sidebar-island .bubble-profile {
+    border-radius: var(--r-card) !important;
+    padding: 6px 8px !important;
+}
+html body .sidebar .sidebar-island .bubble-profile:hover {
+    background: color-mix(in srgb, var(--text-main) 7%, transparent) !important;
+}
+html body .sidebar .sidebar-island.island-bottom { padding: 6px; }
+
+/* Collapsed rail: popover flips straight up over the avatar */
+.sidebar[data-collapsed="true"] .sidebar-inner { padding: 12px 10px !important; }
+.sidebar[data-collapsed="true"] .profile-popover {
+    position: fixed !important;
+    left: 10px !important;
+    right: auto !important;
+    top: auto !important;
+    bottom: 78px !important;
+    width: 224px !important;
+    z-index: 9999 !important;
+}
+
+/* =====================================================================
+   Crisp flat surfaces outside Home; Liquid Glass only on Home + rail
+   ===================================================================== */
+html body .card,
+html body .version-row,
+html body .skin-card,
+html body .segmented,
+html body .chat-shell,
+html body .filter-panel,
+html body .mods-toolbar,
+html body .versions-toolbar,
+html body .build-card {
+    background: var(--bg-card) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid var(--border) !important;
+    box-shadow: none !important;
+}
+html body .btn,
+html body .icon-btn,
+html body .category-pill,
+html body .seg-btn,
+html body .dock-btn {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html body .btn:hover:not(:disabled),
+html body .icon-btn:hover:not(:disabled),
+html body .category-pill:hover,
+html body .seg-btn:hover,
+html body .card:hover,
+html body .version-row:hover,
+html body .skin-card:hover {
+    transform: none !important;
+}
+
+/* Floating overlays keep a soft translucent surface */
+html body .modal,
+html body .toast,
+html body .profile-popover,
+html body .disk-popover {
+    background: color-mix(in srgb, var(--bg-elevated) 94%, transparent) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+    backdrop-filter: var(--lg-blur) !important;
+    border: 1px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow) !important;
+}
+
+/* Home bubbles + rail islands: matte Liquid Glass */
+html body #page-home .glass-bubble:not(.hero-bubble),
+html body #page-home .build-card,
+html body .sidebar .sidebar-island {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: var(--lg-blur) !important;
+    backdrop-filter: var(--lg-blur) !important;
+    border: 1px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow) !important;
+}
+html body #page-home .glass-bubble.hero-bubble {
+    border: 1px solid var(--lg-edge) !important;
+    box-shadow: var(--lg-shadow) !important;
+}
+html body #page-home .btn:hover:not(:disabled) { transform: translateY(-1px); }
+html body #page-home .card:hover { transform: none !important; }
+html body #page-home .build-card:hover { transform: translateY(-2px) !important; }
+
+/* =====================================================================
+   Home — launch button, spacing, build cards
+   ===================================================================== */
+#page-home .hero-play {
+    padding: 18px 16px 16px !important;
+    justify-content: center;
+}
+#page-home .hero-play .play-button {
+    width: 148px !important;
+    height: 54px !important;
+    border-radius: var(--r-card) !important;
+    padding: 0 !important;
+    gap: 0 !important;
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+}
+#page-home .play-button .play-icon,
+#page-home .play-button .play-icon svg {
+    width: 22px !important;
+    height: 22px !important;
+}
+#page-home .play-hint {
+    margin: 12px 0 0 !important;
+    font: 500 11.5px/1.3 'Segoe UI', system-ui;
+}
+#page-home .hero-play .play-label { display: none !important; }
+
+.builds-rail .build-card { flex: 0 0 auto !important; }
+#page-home .build-card {
+    min-height: 164px !important;
+    height: auto !important;
+}
+#page-home .build-card .build-info { padding-bottom: 12px !important; }
+html body .build-card:hover { background: var(--bg-card-hover) !important; }
+
+/* =====================================================================
+   Other tabs — strict macOS minimalism
+   ===================================================================== */
+.version-icon {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: var(--r-field) !important;
+}
+.version-badge {
+    background: var(--wash) !important;
+    border: 1px solid var(--border) !important;
+    color: var(--text-muted) !important;
+    font: 600 10px/1 'Segoe UI', system-ui;
+    padding: 5px 9px !important;
+}
+.version-row { padding: 12px 14px !important; }
+
+#page-mods .segmented .seg-btn {
+    height: 34px;
+    padding: 0 14px;
+    font-size: 12px;
+}
+#page-mods .toolbar-row { gap: 10px !important; }
+.mods-toolbar, .versions-toolbar { padding: 14px 16px !important; }
+
+.chat-day-sep {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+    color: var(--text-dim);
+    font: 600 10px/1 'Segoe UI', system-ui;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+.chat-day-sep::before,
+.chat-day-sep::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border-soft);
+}
+.chat-shell { border-radius: var(--r-panel) !important; }
+
+.friend-row, .request-row, .search-row {
+    align-items: center;
+    gap: 12px;
+}
+.skins-preview .rotate-controls { gap: 10px; }
+
+/* =====================================================================
+   Curated palettes tint the selected theme (dark / light) in place
+   ===================================================================== */
+html[data-tint="1"] {
+    --bg-start: var(--c-grad);
+    --bg-end: color-mix(in srgb, var(--c-bg) 58%, var(--theme-fg) 10%);
+    --bg: var(--c-bg);
+    --bg-card: var(--theme-card);
+    --bg-card-hover: var(--theme-card-hover);
+    --bg-card-alt: var(--theme-card-alt);
+    --bg-input: var(--theme-input);
+    --bg-input-focus: color-mix(in srgb, var(--theme-input) 88%, var(--c-accent));
+    --border: var(--theme-border);
+    --border-soft: var(--theme-border-soft);
+    --border-focus: var(--c-accent);
+    --text: var(--theme-fg);
+    --text-main: var(--theme-fg);
+    --text-muted: var(--theme-fg-muted);
+    --text-dim: var(--theme-fg-dim);
+    --accent: var(--c-accent);
+    --accent-hover: color-mix(in srgb, var(--c-accent) 82%, var(--theme-fg));
+    --accent-soft: color-mix(in srgb, var(--c-accent) 18%, var(--c-bg));
+    --accent-text: var(--theme-accent-text);
+    --primary: var(--theme-primary);
+    --primary-hover: color-mix(in srgb, var(--theme-primary) 88%, var(--c-accent));
+    --primary-text: var(--theme-primary-text);
+}
+html[data-tint="1"] .app::before {
+    background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, color-mix(in srgb, var(--c-grad) 55%, transparent) 0%, transparent 60%),
+        linear-gradient(180deg, var(--bg-start) 0%, var(--bg-end) 100%);
+}
+
+/* =====================================================================
+   NOVA v1.2.0 — polish pass 2 (layout fit on every tab)
+   ===================================================================== */
+#app > #profile-popover { position: fixed !important; }
+
+/* Home: launch button keeps its 148×54 box in the compact layout */
+#page-home .hero-play .play-button { flex: 0 0 auto !important; }
+#page-home .hero-play { padding-bottom: 16px !important; }
+#page-home .hero-play .play-hint { margin-bottom: 0 !important; }
+
+/* Mods: two tidy toolbar rows instead of a three-line wrap */
+#page-mods .mods-toolbar .toolbar-row {
+    display: grid !important;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+        "mode type type"
+        "search search btn";
+    gap: 10px 12px !important;
+    align-items: center;
+}
+#page-mods #mods-mode { grid-area: mode; }
+#page-mods #mods-content-type { grid-area: type; justify-self: start; flex-wrap: wrap; }
+#page-mods #mods-search { grid-area: search; width: 100%; }
+#page-mods #btn-mods-search { grid-area: btn; height: 34px; min-width: 92px; }
+
+/* Chat: the shell fills the window instead of floating mid-page */
+#page-chat .chat-shell { height: calc(100vh - 150px); }
+
+/* Skins: catalog grid scrolls above a pinned footer */
+#page-skins .skins-catalog { display: flex; flex-direction: column; min-height: 0; }
+#page-skins .skins-grid-container { flex: 1 1 auto; min-height: 0; overflow-y: auto; align-content: start; }
+#page-skins .catalog-footer { flex: 0 0 auto; }
+
+/* Server: quiet status pill */
+#page-server .server-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--wash);
+    font: 600 12px/1.2 'Segoe UI', system-ui;
+    margin: 2px 0 10px;
+}
+
+@media (max-width: 1279px) {
+    #page-home .hero-play {
+        flex: 0 0 auto !important;
+        min-height: 0 !important;
+        padding: 16px 14px 20px !important;
+    }
+}
+
+/* Mods toolbar: one tidy control per row, never a wrapped segmented */
+#page-mods .mods-toolbar .toolbar-row {
+    grid-template-areas:
+        "mode mode mode"
+        "type type type"
+        "search search btn" !important;
+}
+#page-mods #mods-mode,
+#page-mods #mods-content-type { justify-self: start; }
+#page-mods #mods-content-type { display: inline-flex; flex-wrap: nowrap; }
+
+/* Modals: comfortable height, compact help list, footnote */
+.modal { max-height: 82vh; }
+.help-list { gap: 8px; }
+.help-item { padding: 10px 12px; }
+.help-item span { font-size: 11px; }
+.help-footnote {
+    margin: 12px 2px 0;
+    font: 400 10px/1.5 'Segoe UI', system-ui;
+    color: var(--text-dim);
+}
+
+/* Skin catalog: breathing room before the pinned footer */
+#page-skins .skins-grid-container { padding-bottom: 14px !important; }
+
+/* Home: the create-build tile stays a compact tile, not an empty room */
+#page-home #build-create-card { min-height: 104px !important; }

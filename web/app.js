@@ -410,8 +410,9 @@
             });
             profilePopover.addEventListener('click', onProfileMenuClick);
             document.addEventListener('click', (event) => {
-                if (!event.target.closest('#sidebar-profile-wrap')) closeProfileMenu();
+                if (!event.target.closest('#sidebar-profile-wrap') && !event.target.closest('#profile-popover')) closeProfileMenu();
             });
+            window.addEventListener('resize', placeProfilePopover);
             document.addEventListener('keydown', (event) => {
                 if (event.key === 'Escape') closeProfileMenu();
             });
@@ -681,7 +682,8 @@
             document.getElementById(id).addEventListener('input', (event) => {
                 if (!state.theme) state.theme = { name: 'custom', colors: {} };
                 state.theme.name = 'custom';
-                state.theme.colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, state.theme.colors || {}, { [key]: event.target.value });
+                state.theme.palette = '';
+                state.theme.colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, themeColors(state.theme), { [key]: event.target.value });
                 applyTheme(state.theme);
                 if (key === 'accent') updatePaletteControls();
                 $('#custom-theme-row').style.display = 'flex';
@@ -696,7 +698,7 @@
             });
         });
         $('#btn-theme-reset').addEventListener('click', async () => {
-            const result = await call('set_theme', 'dark', { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff', sidebar_bg: '#0f0f11' });
+            const result = await call('set_theme', 'dark', { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff', sidebar_bg: '#0f0f11' }, '');
             if (result.ok) {
                 state.theme = result.theme;
                 applyTheme(state.theme);
@@ -994,6 +996,31 @@
             : '<div class="profile-menu-empty">Пока нет сохранённых аккаунтов</div>';
     }
 
+    // The popover lives at app level so no ancestor transform/filter can
+    // capture its fixed positioning: it is anchored to the profile card in JS.
+    function placeProfilePopover() {
+        const menu = $('#profile-popover');
+        const chip = $('#profile-bubble');
+        if (!menu || !chip || menu.hidden) return;
+        const sidebar = $('#sidebar');
+        const collapsed = sidebar && sidebar.dataset.collapsed === 'true';
+        const rect = chip.getBoundingClientRect();
+        const width = 224;
+        const left = collapsed ? 10 : Math.max(12, Math.min(rect.left - 8, window.innerWidth - width - 12));
+        menu.style.position = 'fixed';
+        menu.style.width = `${width}px`;
+        menu.style.left = `${left}px`;
+        menu.style.right = 'auto';
+        menu.style.bottom = `${Math.max(10, window.innerHeight - rect.top + 8)}px`;
+        menu.style.top = 'auto';
+        menu.style.zIndex = '9999';
+        const box = menu.getBoundingClientRect();
+        if (box.top < 8) {
+            menu.style.top = '8px';
+            menu.style.bottom = 'auto';
+        }
+    }
+
     function toggleProfileMenu() {
         const menu = $('#profile-popover');
         const chip = $('#profile-bubble');
@@ -1007,6 +1034,7 @@
             const accountsBtn = $('#btn-profile-accounts');
             if (accountsBtn) accountsBtn.setAttribute('aria-expanded', 'false');
             renderProfileMenu();
+            placeProfilePopover();
         }
     }
 
@@ -1029,7 +1057,9 @@
                     <div class="help-item"><strong>Сменить версию</strong><span>Кнопка «Сменить версию» в нижней панели или вкладка «Версии» слева.</span></div>
                     <div class="help-item"><strong>Друзья и сервер</strong><span>Раздел «Друзья» синхронизирует статус и чат, «Сервер» поднимает свою комнату с кодом подключения.</span></div>
                     <div class="help-item"><strong>Если что-то не запускается</strong><span>Откройте «Настройки» → «Обслуживание» → «Открыть логи» и проверьте папку игры.</span></div>
-                </div>`,
+                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.0')} · портативный режим · данные хранятся рядом с .exe.</span></div>
+                </div>
+                <p class="help-footnote">NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.</p>`,
             footer: '<button class="btn btn-primary" type="button" id="btn-help-close">Понятно</button>',
         });
         const close = $('#btn-help-close');
@@ -1632,7 +1662,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.3'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.0'} · портативный режим`;
     }
 
     function renderHome() {
@@ -4576,35 +4606,46 @@
         return `#${to(mix(ca.r, cb.r))}${to(mix(ca.g, cb.g))}${to(mix(ca.b, cb.b))}`;
     };
 
+    const THEME_BASE = {
+        dark: { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff', sidebar_bg: '#0f0f11' },
+        light: { gradient_top: '#eceef2', background: '#e6e9ef', accent: '#16202e', sidebar_bg: '#eef1f5' },
+        custom: { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff', sidebar_bg: '#0f0f11' },
+    };
+
+    // A curated palette tints whichever theme (dark / light / custom) is active.
+    function themeColors(theme) {
+        const name = (theme && theme.name) || 'dark';
+        const base = Object.assign({}, THEME_BASE[name] || THEME_BASE.dark);
+        if (theme && theme.palette) return Object.assign(base, theme.colors || {});
+        return name === 'custom' ? Object.assign(base, theme.colors || {}) : base;
+    }
+
     function applyTheme(theme) {
         if (!theme) return;
         const root = document.documentElement;
         const name = theme.name || 'dark';
-        const colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, theme.colors || {});
+        const colors = themeColors(theme);
+        const tinted = Boolean(theme.palette);
         root.dataset.theme = name;
-        root.dataset.scheme = luminance((theme.colors || {}).background || (name === 'light' ? '#e6e9ef' : '#0b0b0d')) > 0.55 ? 'light' : 'dark';
-        // A white graphite accent is invisible on the light palette: fall back to ink.
+        root.dataset.tint = tinted ? '1' : '0';
         const light = luminance(colors.background) > 0.55;
+        root.dataset.scheme = light ? 'light' : 'dark';
         const rawAccent = name === 'light' && luminance(colors.accent) > 0.8 ? '#16202E' : colors.accent;
         // On a light backdrop a bright accent reads as a smear: deepen it so the
         // chips, borders and labels keep their contrast.
         const accentColor = light ? mixHex(rawAccent, '#000000', 0.28) : rawAccent;
+        const fg = light ? '#16202E' : '#F0F4FA';
         root.style.setProperty('--c-grad', colors.gradient_top);
         root.style.setProperty('--c-bg', colors.background);
         root.style.setProperty('--c-accent', accentColor);
-
-        const fg = light ? '#16202E' : '#F0F4FA';
         root.style.setProperty('--theme-fg', fg);
+        root.style.setProperty('--sidebar-bg', colors.sidebar_bg || (light ? '#eef1f5' : '#0f0f11'));
         root.style.setProperty('--bg-elevated', light ? mixHex(colors.background, '#ffffff', 0.7) : mixHex(colors.background, '#ffffff', 0.12));
-        const sidebarBg = name === 'custom'
-            ? (colors.sidebar_bg || mixHex(colors.background, '#000000', 0.35))
-            : (name === 'light' ? '#EDF2F8' : '#0f0f11');
-        root.style.setProperty('--sidebar-bg', sidebarBg);
         root.style.setProperty('--theme-fg-muted', mixHex(colors.background, fg, 0.72));
         root.style.setProperty('--theme-fg-dim', mixHex(colors.background, fg, 0.5));
-        root.style.setProperty('--theme-card', mixHex(colors.background, '#ffffff', 0.1));
-        root.style.setProperty('--theme-card-alt', mixHex(colors.background, '#ffffff', 0.17));
-        root.style.setProperty('--theme-card-hover', mixHex(colors.background, '#ffffff', 0.26));
+        root.style.setProperty('--theme-card', mixHex(colors.background, light ? '#000000' : '#ffffff', 0.1));
+        root.style.setProperty('--theme-card-alt', mixHex(colors.background, light ? '#000000' : '#ffffff', 0.17));
+        root.style.setProperty('--theme-card-hover', mixHex(colors.background, light ? '#000000' : '#ffffff', 0.26));
         root.style.setProperty('--theme-border', mixHex(colors.background, fg, 0.24));
         root.style.setProperty('--theme-border-soft', mixHex(colors.background, fg, 0.15));
         root.style.setProperty('--theme-input', light ? mixHex(colors.background, '#ffffff', 0.55) : mixHex(colors.background, '#000000', 0.18));
@@ -4686,8 +4727,10 @@
             if (document.activeElement !== hue) hue.value = String(hsl.h);
         }
         if (value) value.textContent = accent;
+        const palette = String((state.theme && state.theme.palette) || '').toUpperCase();
         $$('#accent-presets .accent-swatch').forEach((btn) => {
-            btn.classList.toggle('active', String(btn.dataset.accent || '').toUpperCase() === accent);
+            const key = String(btn.dataset.accent || '').toUpperCase();
+            btn.classList.toggle('active', palette ? key === palette : key === accent);
         });
     }
 
@@ -4697,11 +4740,11 @@
         const accent = String(hex || '').trim();
         if (!/^#[0-9a-f]{6}$/i.test(accent)) return;
         if (!state.theme) state.theme = { name: 'dark', colors: {} };
-        state.theme.colors = Object.assign(
-            { gradient_top: '#0b0b0d', background: '#0b0b0d', accent: DEFAULT_ACCENT },
-            state.theme.colors || {},
-            { accent },
-        );
+        const baseColors = state.theme.palette
+            ? themeColors(state.theme)
+            : (state.theme.name === 'custom' ? Object.assign({}, THEME_BASE.custom, state.theme.colors || {}) : (THEME_BASE[state.theme.name] || THEME_BASE.dark));
+        state.theme.palette = '';
+        state.theme.colors = Object.assign({}, baseColors, { accent });
         applyTheme(state.theme);
         updatePaletteControls();
         const accentInput = $('#theme-c-accent');
@@ -4709,7 +4752,7 @@
         if (!persist) return;
         if (accentSaveTimer) window.clearTimeout(accentSaveTimer);
         accentSaveTimer = window.setTimeout(() => {
-            call('set_theme', state.theme.name || 'dark', state.theme.colors).catch(() => {});
+            call('set_theme', state.theme.name || 'dark', state.theme.colors, '').catch(() => {});
         }, 350);
     }
 
@@ -4746,16 +4789,6 @@
         },
     };
 
-    function applyPresetTheme(preset) {
-        if (!state.theme) state.theme = { name: 'custom', colors: {} };
-        state.theme.name = 'custom';
-        state.theme.colors = Object.assign({}, state.theme.colors || {}, preset);
-        applyTheme(state.theme);
-        fillThemeControls();
-        if (accentSaveTimer) window.clearTimeout(accentSaveTimer);
-        call('set_theme', 'custom', state.theme.colors).catch(() => {});
-    }
-
     function onAccentPreset(event) {
         const swatch = event.target.closest('[data-accent]');
         if (!swatch) return;
@@ -4765,8 +4798,17 @@
             setAccent(swatch.dataset.accent, true);
             return;
         }
-        const lightNow = state.theme && state.theme.name === 'light';
-        applyPresetTheme(lightNow ? preset.light : preset.dark);
+        const name = (state.theme && state.theme.name) || 'dark';
+        const current = themeColors(state.theme);
+        // A preset always tints the theme that is active right now: the dark
+        // and light tabs stay selected instead of jumping to "Своя палитра".
+        const lightNow = luminance(current.background) > 0.55;
+        const variant = Object.assign({}, lightNow ? preset.light : preset.dark);
+        state.theme = Object.assign({}, state.theme, { name, palette: key, colors: variant });
+        applyTheme(state.theme);
+        fillThemeControls();
+        if (accentSaveTimer) window.clearTimeout(accentSaveTimer);
+        call('set_theme', name, variant, key).catch(() => {});
     }
 
     function onAccentHue(event) {
@@ -4812,7 +4854,27 @@
     async function onThemeSwitch(event) {
         const button = event.target.closest('[data-theme]');
         if (!button) return;
-        const result = await call('set_theme', button.dataset.theme);
+        const target = button.dataset.theme;
+        const palette = (state.theme && state.theme.palette) || '';
+        if (target === 'custom') {
+            const result = await call('set_theme', 'custom', state.theme && state.theme.colors, palette);
+            if (!result.ok) {
+                toast(result.message || 'Не удалось сменить тему', 'error');
+                return;
+            }
+            state.theme = result.theme;
+            applyTheme(state.theme);
+            fillThemeControls();
+            renderHome();
+            renderVersions();
+            return;
+        }
+        // Switching dark ⇄ light keeps the curated palette, in its matching variant.
+        let colors = null;
+        if (palette && ACCENT_PRESETS[palette]) {
+            colors = Object.assign({}, ACCENT_PRESETS[palette][target === 'light' ? 'light' : 'dark']);
+        }
+        const result = await call('set_theme', target, colors, colors ? palette : '');
         if (!result.ok) {
             toast(result.message || 'Не удалось сменить тему', 'error');
             return;

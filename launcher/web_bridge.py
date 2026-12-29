@@ -3834,12 +3834,13 @@ class NovaBridge:
         return {
             "name": self.config.theme,
             "colors": self.config.custom_theme,
+            "palette": self.config.palette,
         }
 
     def get_theme(self) -> dict[str, Any]:
         return self._ok(theme=self._theme_payload())
 
-    def set_theme(self, name: str, colors: dict[str, str] | None = None) -> dict[str, Any]:
+    def set_theme(self, name: str, colors: dict[str, str] | None = None, palette: str | None = None) -> dict[str, Any]:
         name = (name or "dark").strip().lower()
         if name not in ("dark", "light", "custom"):
             return self._fail("Неизвестная тема.")
@@ -3847,6 +3848,8 @@ class NovaBridge:
             self.config.theme = name
             if colors and isinstance(colors, dict):
                 self.config.custom_theme = colors
+            if palette is not None:
+                self.config.palette = palette
         self._save()
         self._push_appearance_async()
         return self._ok(theme=self._theme_payload())
