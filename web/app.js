@@ -132,12 +132,12 @@
     }[baseLoader(loader)] || 'icon-vanilla');
 
     const LOADER_SVG = {
-        vanilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6l8.2 4.5v9.8L12 21.4 3.8 16.9V7.1z"></path><path d="M3.8 7.1L12 11.6l8.2-4.5"></path><path d="M12 11.6v9.8"></path><path d="M8 4.9l8.2 4.5"></path></svg>',
-        fabric: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"></path><path d="M5 6v12a2 2 0 0 0 2 2h12V8"></path><path d="M19 20a2 2 0 0 0 2-2v-2h-2"></path><path d="M9 11h7"></path><path d="M9 14.5h7"></path><path d="M9 18h4"></path></svg>',
-        forge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l3 3h-5"></path><path d="M7 7v4h7l1 3H9v3h7v3H6v-3"></path><path d="M11 14v3"></path></svg>',
-        neoforge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v3"></path><path d="M12 18.2v3"></path><path d="M2.8 12h3"></path><path d="M18.2 12h3"></path><path d="M5.5 5.5l2.1 2.1"></path><path d="M16.4 16.4l2.1 2.1"></path><path d="M18.5 5.5l-2.1 2.1"></path><path d="M7.6 16.4l-2.1 2.1"></path></svg>',
-        quilt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5c-6.5 0-12 4.6-12 10.7L6 18.5l-1.5 2.5 2.5-1.5 2.8-2"></path><path d="M7.5 17.5L18 7"></path><path d="M11.5 13.5h4.2"></path><path d="M13.5 11v-3"></path></svg>',
-        optifine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"></circle><circle cx="10.5" cy="10.5" r="2.8"></circle><path d="M15.6 15.6L20.8 20.8"></path></svg>',
+        vanilla: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.6 20.6 7.2 12 11.8 3.4 7.2z"/><path d="M12.9 12.6 21.3 8.1v8.3l-8.4 4.5z" fill-opacity=".62"/><path d="M11.1 12.6 2.7 8.1v8.3l8.4 4.5z" fill-opacity=".82"/></svg>',
+        fabric: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="4.4" y="2.8" width="15.2" height="4.4" rx="2.2"/><rect x="5.8" y="6.2" width="12.4" height="11.6"/><rect x="4.4" y="16.8" width="15.2" height="4.4" rx="2.2"/><rect x="8.2" y="9.2" width="7.6" height="1.4" rx=".7" fill="#1c1c21"/><rect x="8.2" y="12.2" width="5.4" height="1.4" rx=".7" fill="#1c1c21"/></svg>',
+        forge: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M2.2 8.4h15.2c1.7 0 3.2-.45 4.4-1.3v2.6c0 2.2-1.7 3.6-4.2 3.6h-3.4v2.2h4.4v4.6H5.4v-4.6h4.4v-2.2H7.4c-2.6 0-4.5-1.3-5.2-3.5z"/></svg>',
+        neoforge: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="12" r="6.6"/><g><rect x="10.5" y="1.4" width="3" height="4.6" rx="1"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(45 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(90 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(135 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(180 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(225 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(270 12 12)"/><rect x="10.5" y="1.4" width="3" height="4.6" rx="1" transform="rotate(315 12 12)"/></g><circle cx="12" cy="12" r="2.9" fill="#1c1c21"/></svg>',
+        quilt: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.4 3.6c-4.2-.9-9.1.3-12.2 3.4-2.6 2.6-3.6 6-3.1 9.3L3 18.4a.9.9 0 0 0 1.3 1.3l2.1-2.1c3.3.5 6.7-.5 9.3-3.1 3.1-3.1 4.3-8 3.4-12.2z"/><path d="M7.4 16.6 16.6 7.4M10.6 13.4l3.2.2M13 11h3" fill="none" stroke="#1c1c21" stroke-width="1.4" stroke-linecap="round"/></svg>',
+        optifine: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="10.4" cy="10.4" r="7.6"/><circle cx="10.4" cy="10.4" r="3.9" fill="#1c1c21"/><rect x="15.3" y="16.4" width="3.4" height="8.4" rx="1.7" transform="rotate(-45 17 20.6)"/></svg>',
     };
     const loaderIconSvg = (loader) => LOADER_SVG[baseLoader(loader)] || LOADER_SVG.vanilla;
 
@@ -1632,7 +1632,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.0'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.1'} · портативный режим`;
     }
 
     function renderHome() {
@@ -1669,13 +1669,6 @@
             $('#stat-total-builds').textContent = result.total || 0;
             $('#stat-total-playtime').textContent = playtimeLabel(result.total_playtime);
             state.builds = result.builds || [];
-            const summary = $('#home-builds-summary');
-            if (summary) {
-                const count = state.builds.length;
-                summary.textContent = count
-                    ? `Сборок: ${count} · выберите карточку, чтобы запустить её из нижней панели`
-                    : 'Создайте первую сборку — установка и Java подтянутся сами';
-            }
             renderBuildsGrid(state.builds, activeId);
             renderVersions();
             if (activeChanged) {
@@ -1808,17 +1801,6 @@
             </div>`;
     }
 
-    function renderDockCover(builds, activeId) {
-        const cover = $('#dock-cover');
-        if (!cover) return;
-        const build = (builds || []).find((item) => item.id === activeId) || (builds || [])[0];
-        const url = build ? coverForBuild(build) : '';
-        const fallback = build ? bundledCoverForBuild(build) : '';
-        cover.style.backgroundImage = url
-            ? `url('${escapeHtml(url)}'), url('${escapeHtml(fallback)}')`
-            : 'none';
-    }
-
     function renderBuildsGrid(builds, activeId) {
         const grid = $('#builds-zone-all');
         if (!grid) return;
@@ -1829,9 +1811,31 @@
         });
         const cards = filtered.map((build) => buildCardMarkup(build, activeId));
         const emptyHtml = `<div class="empty-state home-empty">${query ? 'Сборок не найдено' : 'Пока нет сборок — создайте первую'}</div>`;
-        grid.innerHTML = cards.join('') || emptyHtml;
+        const railLeft = $('#builds-rail-left');
+        const railRight = $('#builds-rail-right');
+        const railSide = $('#builds-rail-side');
+        if (window.matchMedia('(min-width: 1381px)').matches) {
+            // Круговая компоновка: колонки сборок слева и справа от центра.
+            const half = Math.ceil(cards.length / 2);
+            if (railLeft) railLeft.innerHTML = cards.slice(0, half).join('');
+            if (railRight) railRight.innerHTML = cards.slice(half).join('');
+            if (railSide) railSide.innerHTML = '';
+            grid.innerHTML = cards.join('') || emptyHtml;
+        } else {
+            if (railLeft) railLeft.innerHTML = '';
+            if (railRight) railRight.innerHTML = '';
+            if (window.matchMedia('(min-width: 1101px)').matches && railSide) {
+                // Маленькое окно: первые 3 сборки — вертикальным столбиком справа,
+                // остальные — крупной сеткой ниже (скроллится вся страница).
+                railSide.innerHTML = cards.slice(0, 3).join('');
+                grid.innerHTML = cards.slice(3).join('');
+            } else {
+                if (railSide) railSide.innerHTML = '';
+                grid.innerHTML = cards.join('');
+            }
+            if (!grid.innerHTML.trim()) grid.innerHTML = emptyHtml;
+        }
         renderPopularBuilds(builds);
-        renderDockCover(builds, activeId);
         showBuildWallpaper(activeId);
     }
 

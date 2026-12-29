@@ -127,7 +127,7 @@
                 </div>
 
                 <div class="sidebar-footer">
-                    <span id="app-version">v1.1.0 · портативный режим</span>
+                    <span id="app-version">v1.1.1 · портативный режим</span>
                 </div>
             </div>
                 </aside>
@@ -136,85 +136,141 @@
         <main id="main-content" class="main-content" role="main">
             <!-- Page: Home -->
             <section id="page-home" class="page active" data-page="home" role="tabpanel" aria-labelledby="home-tab">
-                <div class="home-shell">
-                    <header class="home-topbar">
-                        <div class="home-search">
-                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><line x1="20" y1="20" x2="16.65" y2="16.65"></line></svg>
-                            <input type="text" class="form-input" id="build-search" placeholder="Поиск сборок…" maxlength="80" autocomplete="off">
+                <div class="home-wallpaper" id="home-wallpaper" aria-hidden="true"></div>
+                <div class="page-container">
+                    <header class="page-header">
+                        <div class="header-left">
+                            <div class="greeting" id="greeting">ПРИВЕТ, PLAYER</div>
+                            <h1 class="page-title">Главная</h1>
+                            <p class="page-subtitle">Выберите сборку и запустите игру — установка и Java подтянутся сами.</p>
                         </div>
-                        <div class="home-topbar-right">
+                        <div class="header-right" id="header-right">
+                            <div class="search-wrap">
+                                <input type="text" class="form-input" id="build-search" placeholder="Поиск сборок…" maxlength="80">
+                            </div>
+                            <button class="btn btn-primary btn-lg" id="btn-create-build" type="button">+ Создать сборку</button>
+                            <div class="home-stats">
+                                <div class="stat"><span class="stat-value" id="stat-total-builds">0</span><span class="stat-label">Всего сборок</span></div>
+                                <div class="stat"><span class="stat-value" id="stat-total-playtime">0 ч</span><span class="stat-label">Общее время в игре</span></div>
+                            </div>
                             <div class="disk-chip-wrap">
-                                <button class="disk-chip" id="disk-chip" type="button" title="Выбрать диск для данных">D: · … свободно ▾</button>
+                                <button class="disk-chip" id="disk-chip" type="button" title="Выбрать диск для данных">C: · … свободно ▾</button>
                                 <div class="disk-popover" id="disk-popover" hidden></div>
                             </div>
-                            <button class="btn btn-primary btn-lg home-create-btn" id="btn-create-build" type="button">+ Создать сборку</button>
                         </div>
                     </header>
 
-                    <div class="home-main" id="home-main">
-                        <div class="home-main-head">
-                            <div class="home-main-titles">
-                                <h1 class="home-title">Мои сборки</h1>
-                                <p class="home-subtitle" id="home-builds-summary">Выберите сборку — и запускайте её в один клик.</p>
+                    <div class="command-center-layout">
+                        <aside class="builds-grid builds-rail builds-rail-left" id="builds-rail-left" aria-label="Сборки"></aside>
+                        <div class="command-main-col">
+                        <div class="command-center">
+                            <div class="glass-bubble hero-bubble">
+                                <div class="hero-info">
+                                    <div class="hero-banner" id="hero-banner">
+                                        <span class="hero-banner-eyebrow">Обои · сборка</span>
+                                        <div class="hero-banner-name" id="hero-banner-name"></div>
+                                        <div class="hero-banner-version" id="hero-banner-version"></div>
+                                    </div>
+                                    <div class="hero-chips">
+                                        <span class="chip" id="loader-chip">VANILLA</span>
+                                        <span class="chip" id="installed-chip">ПРОВЕРКА…</span>
+                                    </div>
+                                    <div class="hero-version-row">
+                                        <span class="version-label-title">ТЕКУЩАЯ СБОРКА</span>
+                                    </div>
+                                    <div class="hero-version-line">
+                                        <img class="hero-head" id="hero-head" src="vendor/steve_head.png" alt="">
+                                        <h2 class="version-label" id="version-label">Загрузка версий…</h2>
+                                        <p class="compact-version-core" id="compact-version-core"></p>
+                                    </div>
+                                    <p class="version-sub" id="version-sub">Лаунчер получает список версий Minecraft</p>
+                                    <div class="hero-meta">
+                                        <span class="meta-item" id="meta-ram">RAM · 4 ГБ</span>
+                                        <span class="meta-sep">·</span>
+                                        <span class="meta-item" id="meta-java">JAVA · АВТО</span>
+                                        <span class="meta-sep">·</span>
+                                        <span class="meta-item" id="meta-disk">D:</span>
+                                    </div>
+                                    <div class="hero-actions">
+                                        <button class="btn btn-secondary btn-create-compact" id="btn-create-build-compact" type="button">+ Создать сборку</button>
+                                        <button class="btn btn-secondary" id="btn-change-version">Сменить версию</button>
+                                    </div>
+                                </div>
+                                <div class="compact-status" id="compact-status" aria-hidden="true">
+                                    <span class="compact-status-label" id="compact-status-label">Готов к запуску</span>
+                                    <span class="compact-status-percent" id="compact-status-percent"></span>
+                                    <span class="compact-status-bar"><span class="compact-status-fill" id="compact-status-fill"></span></span>
+                                </div>
+                                <div class="hero-play">
+                                    <button class="play-button" id="play-button" aria-label="Играть">
+                                        <span class="play-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+                                        <span class="play-label" id="play-label">Играть</span>
+                                        <span class="play-ring"></span>
+                                    </button>
+                                    <p class="play-hint" id="play-hint">Всё готово к запуску</p>
+                                </div>
                             </div>
-                            <div class="home-stats">
-                                <div class="stat"><span class="stat-value" id="stat-total-builds">0</span><span class="stat-label">сборок</span></div>
-                                <div class="stat"><span class="stat-value" id="stat-total-playtime">0 ч</span><span class="stat-label">в игре</span></div>
-                            </div>
-                        </div>
-                        <div class="builds-grid home-builds-grid" id="builds-zone-all" aria-label="Мои сборки"></div>
-                    </div>
 
-                    <footer class="home-dock" id="home-dock">
-                        <div class="dock-current">
-                            <div class="dock-cover" id="dock-cover" aria-hidden="true"></div>
-                            <div class="dock-copy">
-                                <div class="dock-name" id="version-label">Загрузка версий…</div>
-                                <div class="dock-meta">
-                                    <span class="chip" id="loader-chip">VANILLA</span>
-                                    <span class="dock-core" id="compact-version-core"></span>
-                                    <span class="dock-sub" id="version-sub"></span>
-                                    <span class="chip" id="installed-chip">ПРОВЕРКА…</span>
+                            <div class="glass-bubble status-bubble">
+                                <div class="status-dot" id="status-dot"></div>
+                                <div class="status-text">
+                                    <div class="status-title" id="status-title">Готов к запуску</div>
+                                    <div class="status-detail" id="status-detail">Выберите версию и нажмите «Играть».</div>
+                                </div>
+                                <div class="status-percent" id="status-percent"></div>
+                                <div class="status-progress-line">
+                                    <div class="progress-bar" id="progress-bar"><div class="progress-fill" id="progress-fill"></div></div>
+                                    <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>✕ Отмена</button>
                                 </div>
                             </div>
                         </div>
-                        <div class="dock-status">
-                            <span class="status-dot idle" id="status-dot"></span>
-                            <div class="dock-status-copy">
-                                <span class="dock-status-title" id="status-title">Готов к запуску</span>
-                                <span class="dock-status-detail" id="status-detail">Выберите сборку и нажмите «Играть».</span>
+
+                        <div class="command-actions">
+                                <div class="glass-bubble server-bubble">
+                                    <h3 class="bubble-title">Сервер и друзья</h3>
+                                    <div class="server-line" id="home-server-status">Сервер не запущен</div>
+                                    <div class="friends-line" id="home-friends-line">Друзья в сети: 0</div>
+                                    <div class="bubble-actions">
+                                        <button class="btn btn-secondary btn-sm bubble-btn" data-page-link="friends">Друзья</button>
+                                        <button class="btn btn-secondary btn-sm bubble-btn" data-page-link="server">Сервер</button>
+                                    </div>
+                                </div>
+
+                                <div class="glass-bubble popular-bubble">
+                                    <h3 class="bubble-title">Популярные сборки</h3>
+                                    <div class="popular-builds-list" id="home-popular-builds"><div class="bubble-empty">Загрузка сборок…</div></div>
+                                    <button class="btn btn-secondary btn-sm bubble-btn" id="btn-popular-builds">Все сборки</button>
+                                </div>
+
+                                <div class="glass-bubble quick-bubble">
+                                    <h3 class="bubble-title">Быстрые параметры</h3>
+                                    <div class="param-rows">
+                                        <div class="param-row"><span>ОЗУ</span><span class="param-value" id="home-ram">4 ГБ</span></div>
+                                        <div class="param-row"><span>Моды</span><span class="param-value" id="home-mods">—</span></div>
+                                        <div class="param-row"><span>Java</span><span class="param-value" id="home-java">авто</span></div>
+                                    </div>
+                                    <div class="quick-grid">
+                                        <button class="btn btn-secondary" data-action="open-build-dir">Папка сборки</button>
+                                        <button class="btn btn-secondary" data-action="open-mods-dir">Папка модов</button>
+                                        <button class="btn btn-secondary" data-action="change-skin">Сменить скин</button>
+                                        <button class="btn btn-secondary" data-action="open-settings">Настройки</button>
+                                    </div>
+                                </div>
                             </div>
-                            <div class="compact-status" id="compact-status" aria-hidden="true">
-                                <span class="compact-status-label" id="compact-status-label">Готов к запуску</span>
-                                <span class="compact-status-percent" id="compact-status-percent"></span>
-                                <span class="compact-status-bar"><span class="compact-status-fill" id="compact-status-fill"></span></span>
-                            </div>
-                            <div class="dock-progress-wrap">
-                                <div class="progress-bar" id="progress-bar" hidden><div class="progress-fill" id="progress-fill"></div></div>
-                                <span class="status-percent" id="status-percent"></span>
-                                <button class="btn btn-outline btn-sm task-cancel" id="btn-cancel-task-home" type="button" hidden>✕ Отмена</button>
-                            </div>
+
+                        <button class="build-card create" id="build-create-card" type="button" title="Создать сборку">
+                            <span class="build-info"><span class="build-plus">+</span><span class="build-name">Создать сборку</span></span>
+                        </button>
                         </div>
-                        <div class="dock-actions">
-                            <button class="dock-btn" type="button" data-page-link="mods" title="Моды сборки">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"></path><line x1="7" y1="7" x2="7.01" y2="7"></line></svg>
-                                <span>Моды</span>
-                            </button>
-                            <button class="dock-btn" type="button" data-action="open-build-dir" title="Открыть папку сборки">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg>
-                                <span>Папка</span>
-                            </button>
-                            <button class="dock-btn" type="button" id="btn-change-version" title="Выбрать другую версию">
-                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="17 1 21 5 17 9"></polyline><path d="M3 11V9a4 4 0 0 1 4-4h14"></path><polyline points="7 23 3 19 7 15"></polyline><path d="M21 13v2a4 4 0 0 1-4 4H3"></path></svg>
-                                <span>Сменить версию</span>
-                            </button>
-                            <button class="dock-play" id="play-button" type="button" aria-label="Играть">
-                                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"></polygon></svg>
-                                <span id="play-label">Играть</span>
-                            </button>
-                        </div>
-                        <p class="dock-hint" id="play-hint">Всё готово к запуску</p>
-                    </footer>
+
+                        <aside class="builds-grid builds-rail builds-rail-side" id="builds-rail-side" aria-label="Первые сборки"></aside>
+                        <aside class="builds-grid builds-rail builds-rail-right" id="builds-rail-right" aria-label="Сборки"></aside>
+
+                        <section class="home-builds" id="home-builds" aria-label="Мои сборки">
+                            <h2 class="home-builds-title">Мои сборки</h2>
+                            <div class="builds-grid home-builds-grid" id="builds-zone-all"></div>
+                        </section>
+                    </div>
                 </div>
             </section>
 
@@ -842,7 +898,7 @@
                             </div>
                         </div>
 
-                        <p class="app-footer-version" id="settings-version">v1.1.0 · портативная установка · config.json рядом с .exe</p>
+                        <p class="app-footer-version" id="settings-version">v1.1.1 · портативная установка · config.json рядом с .exe</p>
                     </div>
                 </div>
             </section>
