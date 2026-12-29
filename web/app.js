@@ -669,7 +669,7 @@
         if (accentHue) accentHue.addEventListener('input', onAccentHue);
         const accentColor = $('#accent-color');
         if (accentColor) accentColor.addEventListener('input', (event) => setAccent(event.target.value, true));
-        $('#btn-create-build-compact').addEventListener('click', openCreateBuildDialog);
+        if ($('#btn-create-build-compact')) $('#btn-create-build-compact').addEventListener('click', openCreateBuildDialog);
         const colorInputs = {
             'theme-c-grad': 'gradient_top',
             'theme-c-bg': 'background',
