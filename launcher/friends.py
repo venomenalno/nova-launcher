@@ -31,6 +31,24 @@ FRIEND_CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 STATUS_VALUES = tuple(STATUS_LABELS)
 
 
+def describe_supabase_failure(exc: Exception, url: str) -> str:
+    """Name the real reason a Supabase call failed: a deleted / paused project
+    resolves to nothing, which is a very different problem from a dropped
+    connection."""
+    text = str(exc)
+    host = url.split("//")[-1].split("/")[0] if url else "supabase.co"
+    if any(marker in text for marker in ("NameResolutionError", "getaddrinfo", "Name or service not known", "nodename nor servname", "Temporary failure in name resolution")):
+        return (
+            f"Проект Supabase «{host}» не найден: домен не резолвится. "
+            "Скорее всего, проект удалён или приостановлен — создайте его заново в Supabase и вставьте новый URL и anon key."
+        )
+    if "SSLError" in text or "CERTIFICATE_VERIFY_FAILED" in text:
+        return f"Supabase «{host}»: ошибка TLS-сертификата. Проверьте системное время и прокси."
+    if "ReadTimeout" in text or "timed out" in text:
+        return f"Supabase «{host}» не ответил за 12 секунд. Повторим попытку автоматически."
+    return f"Нет связи с Supabase «{host}». Проверьте интернет, VPN или прокси."
+
+
 class FriendsError(Exception):
     """An error message ready to be displayed in the Friends page."""
 
@@ -166,7 +184,8 @@ class FriendsService:
     secret; direct table access is blocked by RLS (see supabase_schema.sql).
     """
 
-    RPC_TIMEOUT = (6, 25)
+    RPC_TIMEOUT = (6, 12)
+    USER_AGENT = "NovaLauncher/1.2.2 (Windows; friends sync)"
     # A single hiccup must not flash the red "no connection" banner.
     NET_WARN_AFTER = 4
 
@@ -325,6 +344,7 @@ class FriendsService:
             "Authorization": f"Bearer {self.config.supabase_anon_key}",
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": self.USER_AGENT,
         }
         try:
             response = requests.post(
@@ -337,9 +357,7 @@ class FriendsService:
             self.net_failures += 1
             self.net_failure = True
             logger.warning("Supabase недоступен (%s): %s", self.net_failures, exc)
-            raise FriendsError(
-                "Нет связи с Supabase. Проверьте интернет и адрес проекта."
-            ) from exc
+            raise FriendsError(describe_supabase_failure(exc, self.config.supabase_url)) from exc
 
         if response.status_code >= 400:
             self.net_failures = 0
@@ -619,6 +637,7 @@ class SupabaseAuth:
             "Authorization": f"Bearer {bearer}",
             "Content-Type": "application/json",
             "Accept": "application/json",
+            "User-Agent": FriendsService.USER_AGENT,
         }
 
     def _post(self, path: str, payload: dict[str, Any], token: str = "") -> dict[str, Any]:
@@ -629,11 +648,11 @@ class SupabaseAuth:
                 self._endpoint(path),
                 json=payload,
                 headers=self._headers(token),
-                timeout=(6, 25),
+                timeout=(6, 12),
             )
         except requests.RequestException as exc:
             logger.warning("Supabase Auth недоступен: %s", exc)
-            raise AuthError("Нет связи с Supabase. Проверьте интернет.") from exc
+            raise AuthError(describe_supabase_failure(exc, self.config.supabase_url)) from exc
         return self._parse(response, path)
 
     def _get(self, path: str, token: str) -> dict[str, Any]:
@@ -641,11 +660,11 @@ class SupabaseAuth:
             response = requests.get(
                 self._endpoint(path),
                 headers=self._headers(token),
-                timeout=(6, 20),
+                timeout=(6, 12),
             )
         except requests.RequestException as exc:
             logger.warning("Supabase Auth недоступен: %s", exc)
-            raise AuthError("Нет связи с Supabase. Проверьте интернет.") from exc
+            raise AuthError(describe_supabase_failure(exc, self.config.supabase_url)) from exc
         return self._parse(response, path)
 
     @staticmethod

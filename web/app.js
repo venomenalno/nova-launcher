@@ -494,8 +494,6 @@
         });
         window.addEventListener('pywebviewready', () => { if (!state.ready) boot(); });
 
-        const buildWidget = $('#sidebar-build-widget');
-        if (buildWidget) buildWidget.addEventListener('click', () => navigate('home'));
         $('#play-button').addEventListener('click', onPlay);
         $('#btn-change-version').addEventListener('click', () => navigate('versions'));
 
@@ -1067,7 +1065,7 @@
                     <div class="help-item"><strong>Сменить версию</strong><span>Кнопка «Сменить версию» в нижней панели или вкладка «Версии» слева.</span></div>
                     <div class="help-item"><strong>Друзья и сервер</strong><span>Раздел «Друзья» синхронизирует статус и чат, «Сервер» поднимает свою комнату с кодом подключения.</span></div>
                     <div class="help-item"><strong>Если что-то не запускается</strong><span>Откройте «Настройки» → «Обслуживание» → «Открыть логи» и проверьте папку игры.</span></div>
-                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.1')} · портативный режим · данные хранятся рядом с .exe.</span></div>
+                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.2')} · портативный режим · данные хранятся рядом с .exe.</span></div>
                 </div>
                 <p class="help-footnote">NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.</p>`,
             footer: '<button class="btn btn-primary" type="button" id="btn-help-close">Понятно</button>',
@@ -1727,7 +1725,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.1'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.2'} · портативный режим`;
     }
 
     function renderHome() {
@@ -1896,27 +1894,6 @@
             </div>`;
     }
 
-    function renderSidebarBuildWidget(activeId) {
-        const widget = $('#sidebar-build-widget');
-        if (!widget) return;
-        const build = (state.builds || []).find((item) => item.id === activeId);
-        const cover = $('#sbw-cover');
-        const name = $('#sbw-name');
-        const version = $('#sbw-version');
-        if (!build) {
-            widget.hidden = true;
-            return;
-        }
-        widget.hidden = false;
-        const url = coverForBuild(build) || '';
-        if (cover) cover.style.backgroundImage = url ? `url("${url}")` : '';
-        if (name) name.textContent = build.name || 'Сборка';
-        if (version) {
-            version.textContent = `Minecraft ${build.mc_version || ''}${build.loader_name ? ` · ${build.loader_name}` : ''}`;
-        }
-        widget.title = `Текущая сборка: ${build.name || ''}`;
-    }
-
     function renderBuildsGrid(builds, activeId) {
         const grid = $('#builds-zone-all');
         if (!grid) return;
@@ -1953,7 +1930,6 @@
         }
         renderPopularBuilds(builds);
         showBuildWallpaper(activeId);
-            renderSidebarBuildWidget(activeId);
     }
 
     function renderPopularBuilds(builds) {
@@ -2019,6 +1995,7 @@
     // Обложка сборки становится фоном Главной и главного баннера.
     function showBuildWallpaper(buildId, origin) {
         const page = $('#page-home');
+        const shell = $('#app');
         const layer = $('#home-wallpaper');
         const media = $('#home-wallpaper-img');
         if (!page || !layer) return;
@@ -2026,6 +2003,7 @@
         if (!build) {
             if (!state.wallpaperBuildId) return;
             page.classList.remove('has-wallpaper');
+            if (shell) shell.classList.remove('has-wallpaper');
             layer.classList.remove('is-rippling');
             const banner = $('#hero-banner');
             if (banner) banner.classList.remove('visible');
@@ -2067,6 +2045,7 @@
             if (banner) banner.classList.add('visible');
         }
         page.classList.add('has-wallpaper');
+        if (shell) shell.classList.add('has-wallpaper');
 
         // Replay the 0.65s drop expansion from the new origin (only for a real click
         // or a new cover — background refreshes must not restart it from the centre).

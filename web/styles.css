@@ -9964,3 +9964,117 @@ html body .sidebar[data-collapsed="true"] .island-mid .sbw-info { display: none 
 
 /* --- Skins: "Избранное" scrolls with the catalog --------------------------- */
 #page-skins .skins-grid-container .favorites-section { grid-column: 1 / -1; }
+
+/* =====================================================================
+   NOVA v1.2.2 — window-wide build wallpaper, real Liquid Glass islands,
+   isometric-block launch tile
+   ===================================================================== */
+
+/* The selected build's cover lives on the app shell, so it continues under
+   the transparent rail and behind every page. */
+#app .home-wallpaper {
+    display: block !important;
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    z-index: 0 !important;
+    opacity: 0;
+    transform: none !important;
+    background-image: none !important;
+    background: none !important;
+    overflow: hidden;
+    pointer-events: none;
+    clip-path: circle(0px at var(--rx, 50%) var(--ry, 50%));
+    -webkit-clip-path: circle(0px at var(--rx, 50%) var(--ry, 50%));
+    transition: clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                -webkit-clip-path 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+                opacity 0.3s ease;
+    will-change: clip-path;
+}
+#app.has-wallpaper .home-wallpaper { opacity: 1; }
+#app .home-wallpaper.is-rippling {
+    clip-path: circle(160% at var(--rx, 50%) var(--ry, 50%));
+    -webkit-clip-path: circle(160% at var(--rx, 50%) var(--ry, 50%));
+}
+#app .home-wallpaper::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: color-mix(in srgb, var(--bg-main) 56%, transparent);
+}
+#app .home-wallpaper-img {
+    position: absolute;
+    inset: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: saturate(0.94) brightness(0.84);
+    transform: scale(1.02);
+    opacity: 1;
+}
+html[data-scheme="light"] #app .home-wallpaper-img { filter: saturate(0.96) brightness(1.02); }
+
+/* The rail itself paints nothing: only the two floating glass islands do. */
+html body .sidebar {
+    background: transparent !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+}
+html body .sidebar .sidebar-island {
+    background: color-mix(in srgb, var(--bg-card) 56%, transparent) !important;
+    -webkit-backdrop-filter: blur(22px) saturate(165%) !important;
+    backdrop-filter: blur(22px) saturate(165%) !important;
+    border: 1px solid rgba(255, 255, 255, 0.16) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.26),
+        0 18px 44px rgba(0, 0, 0, 0.36) !important;
+}
+html[data-scheme="light"] body .sidebar .sidebar-island {
+    background: rgba(255, 255, 255, 0.62) !important;
+    border-color: rgba(22, 32, 46, 0.1) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.9),
+        0 18px 44px rgba(22, 32, 46, 0.14) !important;
+}
+
+/* Launch tile: larger, glassy, with an isometric Minecraft block */
+#page-home .hero-play .play-button {
+    width: 176px !important;
+    height: 64px !important;
+    border-radius: 16px !important;
+}
+#page-home .hero-play .play-button .play-icon,
+#page-home .hero-play .play-button .play-icon svg {
+    width: 30px !important;
+    height: 30px !important;
+}
+#page-home .hero-play .play-button .play-icon { display: inline-flex; }
+#page-home .hero-play .play-button:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.02) !important;
+}
+#page-home .hero-play .play-button:hover .play-icon { animation: novaBlockFloat 1.6s ease-in-out infinite; }
+@keyframes novaBlockFloat {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-2px); }
+}
+#page-home .hero-play .play-hint { margin: 14px 0 0 !important; }
+
+/* The rail is a pure see-through column in every state (the older
+   `.sidebar[data-collapsed="false"]` rule outranked the simple selector). */
+html body #app .sidebar,
+html body #app .sidebar[data-collapsed="false"],
+html body #app .sidebar[data-collapsed="true"] {
+    background: transparent !important;
+    border-right: 0 !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+}
+html body #app .sidebar .sidebar-inner { background: none !important; }
+
+#page-home .hero-play .play-button .play-icon,
+#page-home .hero-play .play-button .play-icon svg {
+    width: 36px !important;
+    height: 36px !important;
+}

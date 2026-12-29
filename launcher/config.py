@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.2.1"
+APP_VERSION = "1.2.2"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------
@@ -258,6 +258,20 @@ DEFAULT_GAME_DIR = default_game_dir()
 # is generated locally on the first launch of every computer.
 DEFAULT_SUPABASE_URL = "https://bzcqbadqjjzicbozqxor.supabase.co"
 DEFAULT_SUPABASE_ANON_KEY = "sb_publishable_g-vvGI54Dzkq_w1Fek3N3Q_NgEXsbIm"
+
+
+def normalize_supabase_url(value: str) -> str:
+    """Trim junk around a project URL: whitespace, trailing slashes and a
+    pasted ``/rest/v1`` suffix.  Anything that is not an http(s) URL yields the
+    built-in shared project so an empty config never disables friends."""
+    url = str(value or "").strip().strip('"').strip("'")
+    url = url.rstrip("/")
+    for suffix in ("/rest/v1", "/rest", "/auth/v1"):
+        if url.lower().endswith(suffix):
+            url = url[: -len(suffix)].rstrip("/")
+    if not re.match(r"^https?://[^\s/]+\.[^\s/]+", url, re.IGNORECASE):
+        return DEFAULT_SUPABASE_URL
+    return url
 
 DEFAULT_CONFIG: dict[str, Any] = {
     "nickname": "Player",
@@ -780,10 +794,7 @@ class Config:
 
         # Old configs (and hand-edited files) may have empty fields.  Fall back
         # to the built-in shared project so friends connect without setup.
-        url = str(self.data.get("supabase_url") or "").strip().rstrip("/")
-        if not re.match(r"^https?://", url, re.IGNORECASE):
-            url = DEFAULT_SUPABASE_URL
-        self.data["supabase_url"] = url
+        self.data["supabase_url"] = normalize_supabase_url(self.data.get("supabase_url"))
         self.data["supabase_anon_key"] = (
             str(self.data.get("supabase_anon_key") or "").strip()
             or DEFAULT_SUPABASE_ANON_KEY
@@ -1110,11 +1121,11 @@ class Config:
     # ------------------------------------------------------------ friends
     @property
     def supabase_url(self) -> str:
-        return str(self.data.get("supabase_url") or "")
+        return normalize_supabase_url(self.data.get("supabase_url"))
 
     @supabase_url.setter
     def supabase_url(self, value: str) -> None:
-        self.data["supabase_url"] = str(value or "").strip().rstrip("/")
+        self.data["supabase_url"] = normalize_supabase_url(value)
 
     @property
     def supabase_anon_key(self) -> str:

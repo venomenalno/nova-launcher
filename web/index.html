@@ -20,6 +20,8 @@
 </head>
 <body>
     <div id="app" class="app">
+        <div class="home-wallpaper" id="home-wallpaper" aria-hidden="true"><div class="home-wallpaper-img" id="home-wallpaper-img"></div></div>
+
         <!-- Sidebar -->
         <aside id="sidebar" class="sidebar" data-collapsed="false">
             <div class="sidebar-inner">
@@ -62,15 +64,6 @@
                     </div>
                 </div>
 
-                <button class="sidebar-island island-mid" id="sidebar-build-widget" type="button" title="Текущая сборка">
-                    <span class="sbw-cover" id="sbw-cover" aria-hidden="true"></span>
-                    <span class="sbw-info">
-                        <span class="sbw-eyebrow">Сейчас в игре</span>
-                        <span class="sbw-name" id="sbw-name">—</span>
-                        <span class="sbw-version" id="sbw-version">—</span>
-                    </span>
-                </button>
-
                 <div class="sidebar-island island-bottom sidebar-profile-wrap" id="sidebar-profile-wrap">
                     <div class="glass-bubble bubble-profile" id="profile-bubble" role="button" tabindex="0" aria-haspopup="true" aria-expanded="false" title="Профиль">
                         <div class="account-avatar" id="sidebar-avatar" aria-hidden="true"></div>
@@ -89,7 +82,6 @@
         <main id="main-content" class="main-content" role="main">
             <!-- Page: Home -->
             <section id="page-home" class="page active" data-page="home" role="tabpanel" aria-labelledby="home-tab">
-                <div class="home-wallpaper" id="home-wallpaper" aria-hidden="true"><div class="home-wallpaper-img" id="home-wallpaper-img"></div></div>
                 <div class="page-container">
                     <header class="page-header">
                         <div class="header-left">
@@ -156,7 +148,16 @@
                                 </div>
                                 <div class="hero-play">
                                     <button class="play-button" id="play-button" aria-label="Играть">
-                                        <span class="play-icon" aria-hidden="true"><svg width="48" height="48" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
+                                        <span class="play-icon" aria-hidden="true">
+                                            <svg viewBox="0 0 48 48" fill="none" role="presentation">
+                                                <path d="M24 5.2 42.6 15.1v17.8L24 42.8 5.4 32.9V15.1L24 5.2Z" fill="currentColor" opacity="0.12"></path>
+                                                <path d="M24 5.2 42.6 15.1 24 25 5.4 15.1 24 5.2Z" fill="currentColor" opacity="0.96"></path>
+                                                <path d="M5.4 15.1 24 25v17.8L5.4 32.9V15.1Z" fill="currentColor" opacity="0.58"></path>
+                                                <path d="M42.6 15.1 24 25v17.8l18.6-9.9V15.1Z" fill="currentColor" opacity="0.34"></path>
+                                                <path d="M24 12.1l9.1 4.85L24 21.8l-9.1-4.85L24 12.1Z" fill="currentColor" opacity="0.42"></path>
+                                                <path d="M24 5.2 42.6 15.1v17.8L24 42.8 5.4 32.9V15.1L24 5.2Z" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round" opacity="0.55"></path>
+                                            </svg>
+                                        </span>
                                         <span class="play-ring"></span>
                                     </button>
                                     <p class="play-hint" id="play-hint">Всё готово к запуску</p>
@@ -850,7 +851,7 @@
                             </div>
                         </div>
 
-                        <p class="app-footer-version" id="settings-version">v1.2.1 · портативная установка · config.json рядом с .exe</p>
+                        <p class="app-footer-version" id="settings-version">v1.2.2 · портативная установка · config.json рядом с .exe</p>
                     </div>
                 </div>
             </section>
