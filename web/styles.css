@@ -10078,3 +10078,20 @@ html body #app .sidebar .sidebar-inner { background: none !important; }
     width: 36px !important;
     height: 36px !important;
 }
+
+/* =====================================================================
+   NOVA v1.2.3 — the build cover is one unbroken sheet behind every surface
+   ===================================================================== */
+#app .home-wallpaper::after {
+    background: rgba(8, 10, 14, 0.42) !important;
+}
+.main-content,
+.main-content > .page,
+#page-home,
+#page-home > .page-container,
+#page-home .command-center-layout {
+    background: transparent !important;
+}
+html[data-scheme="light"] #app .home-wallpaper::after {
+    background: rgba(8, 10, 14, 0.34) !important;
+}
