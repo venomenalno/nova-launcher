@@ -494,6 +494,8 @@
         });
         window.addEventListener('pywebviewready', () => { if (!state.ready) boot(); });
 
+        const buildWidget = $('#sidebar-build-widget');
+        if (buildWidget) buildWidget.addEventListener('click', () => navigate('home'));
         $('#play-button').addEventListener('click', onPlay);
         $('#btn-change-version').addEventListener('click', () => navigate('versions'));
 
@@ -1005,15 +1007,23 @@
         const sidebar = $('#sidebar');
         const collapsed = sidebar && sidebar.dataset.collapsed === 'true';
         const rect = chip.getBoundingClientRect();
-        const width = 224;
-        const left = collapsed ? 10 : Math.max(12, Math.min(rect.left - 8, window.innerWidth - width - 12));
+        // A collapsed rail gets the icon-only mini popover, still opening upwards.
+        menu.classList.toggle('compact', collapsed);
+        const width = collapsed ? 52 : 224;
+        const left = collapsed ? 12 : Math.max(12, Math.min(rect.left - 8, window.innerWidth - width - 12));
         menu.style.position = 'fixed';
         menu.style.width = `${width}px`;
         menu.style.left = `${left}px`;
         menu.style.right = 'auto';
-        menu.style.bottom = `${Math.max(10, window.innerHeight - rect.top + 8)}px`;
+        menu.style.bottom = `${collapsed ? 78 : Math.max(10, window.innerHeight - rect.top + 8)}px`;
         menu.style.top = 'auto';
         menu.style.zIndex = '9999';
+        if (collapsed) {
+            menu.querySelectorAll('.profile-popover-item').forEach((item) => {
+                const label = (item.querySelector('span') ? item.querySelector('span').textContent : item.textContent) || '';
+                if (label.trim()) item.title = label.trim();
+            });
+        }
         const box = menu.getBoundingClientRect();
         if (box.top < 8) {
             menu.style.top = '8px';
@@ -1057,7 +1067,7 @@
                     <div class="help-item"><strong>Сменить версию</strong><span>Кнопка «Сменить версию» в нижней панели или вкладка «Версии» слева.</span></div>
                     <div class="help-item"><strong>Друзья и сервер</strong><span>Раздел «Друзья» синхронизирует статус и чат, «Сервер» поднимает свою комнату с кодом подключения.</span></div>
                     <div class="help-item"><strong>Если что-то не запускается</strong><span>Откройте «Настройки» → «Обслуживание» → «Открыть логи» и проверьте папку игры.</span></div>
-                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.0')} · портативный режим · данные хранятся рядом с .exe.</span></div>
+                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.1')} · портативный режим · данные хранятся рядом с .exe.</span></div>
                 </div>
                 <p class="help-footnote">NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.</p>`,
             footer: '<button class="btn btn-primary" type="button" id="btn-help-close">Понятно</button>',
@@ -1078,13 +1088,7 @@
             return;
         }
         if (event.target.closest('#btn-profile-accounts')) {
-            const pane = $('#profile-accounts-pane');
-            const btn = event.target.closest('#btn-profile-accounts');
-            if (!pane) return;
-            const open = pane.hidden;
-            pane.hidden = !open;
-            btn.setAttribute('aria-expanded', String(open));
-            if (open) renderProfileMenu();
+            openAccountsModal();
             return;
         }
         const removeBtn = event.target.closest('[data-profile-remove]');
@@ -1132,6 +1136,67 @@
         if (event.target.closest('#btn-profile-link')) {
             closeProfileMenu();
             openLinkAccountModal();
+        }
+    }
+
+    // The accounts pane is a single DOM node shared by the (hidden) popover slot
+    // and the standalone "Аккаунты" modal, so it is parked before any modal body
+    // is rebuilt or cleared.
+    function parkAccountsPane() {
+        const pane = $('#profile-accounts-pane');
+        const list = $('#profile-popover .profile-popover-list');
+        if (pane && list && pane.parentElement !== list) {
+            pane.hidden = true;
+            list.appendChild(pane);
+        }
+    }
+
+    function openAccountsModal() {
+        closeProfileMenu();
+        openModal({
+            title: 'Аккаунты',
+            body: '<p class="card-desc">Все сохранённые аккаунты. Выберите ник, чтобы переключиться, или добавьте новый.</p><div class="accounts-modal" id="accounts-modal-slot"></div>',
+            footer: '<button class="btn btn-primary" type="button" id="btn-accounts-done">Готово</button>',
+            className: 'modal-accounts',
+        });
+        const slot = $('#accounts-modal-slot');
+        const pane = $('#profile-accounts-pane');
+        if (slot && pane) {
+            pane.hidden = false;
+            slot.appendChild(pane);
+        }
+        renderProfileMenu();
+        if (slot) slot.addEventListener('click', onAccountsModalClick);
+        const done = $('#btn-accounts-done');
+        if (done) done.addEventListener('click', closeModal);
+    }
+
+    async function onAccountsModalClick(event) {
+        const removeBtn = event.target.closest('[data-profile-remove]');
+        if (removeBtn) {
+            openDeleteAccountModal(removeBtn.dataset.profileRemove);
+            return;
+        }
+        const nickname = event.target.closest('[data-profile-nickname]');
+        if (nickname) {
+            await saveNickname(nickname.dataset.profileNickname);
+            parkAccountsPane();
+            return;
+        }
+        if (event.target.closest('#btn-profile-login')) {
+            openLoginModal();
+            return;
+        }
+        if (event.target.closest('#btn-profile-create')) {
+            openCreateAccountModal();
+            return;
+        }
+        if (event.target.closest('#btn-profile-link')) {
+            openLinkAccountModal();
+            return;
+        }
+        if (event.target.closest('#btn-profile-delete')) {
+            openDeleteAccountModal(state.account.nickname);
         }
     }
 
@@ -1662,7 +1727,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.0'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.1'} · портативный режим`;
     }
 
     function renderHome() {
@@ -1831,6 +1896,27 @@
             </div>`;
     }
 
+    function renderSidebarBuildWidget(activeId) {
+        const widget = $('#sidebar-build-widget');
+        if (!widget) return;
+        const build = (state.builds || []).find((item) => item.id === activeId);
+        const cover = $('#sbw-cover');
+        const name = $('#sbw-name');
+        const version = $('#sbw-version');
+        if (!build) {
+            widget.hidden = true;
+            return;
+        }
+        widget.hidden = false;
+        const url = coverForBuild(build) || '';
+        if (cover) cover.style.backgroundImage = url ? `url("${url}")` : '';
+        if (name) name.textContent = build.name || 'Сборка';
+        if (version) {
+            version.textContent = `Minecraft ${build.mc_version || ''}${build.loader_name ? ` · ${build.loader_name}` : ''}`;
+        }
+        widget.title = `Текущая сборка: ${build.name || ''}`;
+    }
+
     function renderBuildsGrid(builds, activeId) {
         const grid = $('#builds-zone-all');
         if (!grid) return;
@@ -1867,6 +1953,7 @@
         }
         renderPopularBuilds(builds);
         showBuildWallpaper(activeId);
+            renderSidebarBuildWidget(activeId);
     }
 
     function renderPopularBuilds(builds) {
@@ -4104,6 +4191,8 @@
         $('#catalog-status').textContent = state.skinQuery
             ? `Найдено: ${state.skinTotal} · «${state.skinQuery}»`
             : 'Выберите скин или найдите ник / тег. Превью персонажей подгружаются автоматически.';
+        const favWrap = $('#skins-favorites');
+        if (favWrap && favWrap.parentElement !== grid) grid.prepend(favWrap);
         observeSkinHeads();
     }
 
@@ -4444,6 +4533,7 @@
     let modalResolve = null;
 
     function openModal({ title, body, footer, className = '' }) {
+        parkAccountsPane();
         $('#modal-title').textContent = title;
         $('#modal-body').innerHTML = body;
         $('#modal-footer').innerHTML = footer || '';
@@ -4452,6 +4542,7 @@
     }
 
     function closeModal() {
+        parkAccountsPane();
         $('#modal-overlay').style.display = 'none';
         $('#modal-body').innerHTML = '';
         $('#modal-footer').innerHTML = '';
@@ -4463,6 +4554,7 @@
     }
 
     function resolveModal(value) {
+        parkAccountsPane();
         $('#modal-overlay').style.display = 'none';
         if (modalResolve) {
             const resolve = modalResolve;

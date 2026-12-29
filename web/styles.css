@@ -9668,3 +9668,299 @@ html[data-tint="1"] .app::before {
 
 /* Home: the create-build tile stays a compact tile, not an empty room */
 #page-home #build-create-card { min-height: 104px !important; }
+
+/* =====================================================================
+   NOVA v1.2.1 — full-bleed build cards, compact hero, sidebar widget
+   ===================================================================== */
+
+/* --- Home build cards: cover fills the card, info sits on a bottom fade --- */
+#page-home .build-card {
+    position: relative;
+    min-height: 196px !important;
+    overflow: hidden !important;
+    background: var(--bg-elevated) !important;
+}
+#page-home .build-card.create { min-height: 104px !important; }
+#page-home .build-card .build-cover {
+    position: absolute !important;
+    inset: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    flex: none !important;
+    border: 0 !important;
+    border-radius: 0 !important;
+    background-size: cover;
+    background-position: center;
+    z-index: 0;
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#page-home .build-card .build-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.9) 0%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0.08) 100%);
+    pointer-events: none;
+}
+#page-home .build-card .build-info {
+    position: relative;
+    z-index: 1;
+    margin-top: auto !important;
+    justify-content: flex-end !important;
+    padding: 10px 13px 12px !important;
+    background: none !important;
+}
+#page-home .build-card .build-name { color: #fff !important; }
+#page-home .build-card .build-sub { color: rgba(255, 255, 255, 0.74) !important; }
+#page-home .build-card .build-playtime { color: rgba(255, 255, 255, 0.78) !important; }
+#page-home .build-card .chip-loader {
+    background: rgba(255, 255, 255, 0.16) !important;
+    border-color: rgba(255, 255, 255, 0.24) !important;
+    color: #fff !important;
+}
+#page-home .build-card .btn-configure { z-index: 2; }
+#page-home .build-card:hover .build-cover { transform: scale(1.05) !important; }
+
+/* Scrollbars of the build columns are hidden; the wheel still scrolls them */
+#page-home .builds-rail-left,
+#page-home .builds-rail-right,
+#page-home .builds-rail-side {
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+}
+#page-home .builds-rail-left::-webkit-scrollbar,
+#page-home .builds-rail-right::-webkit-scrollbar,
+#page-home .builds-rail-side::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+}
+
+/* --- Compact hero: name and actions left, launch tile right --------------- */
+@media (max-width: 1279px) {
+    #page-home .glass-bubble.hero-bubble {
+        display: grid !important;
+        grid-template-columns: minmax(0, 1fr) auto;
+        grid-template-areas: "info play";
+        align-items: center;
+        gap: 10px;
+        min-height: 0 !important;
+        height: auto !important;
+        padding: 10px 12px 10px 16px !important;
+    }
+    #page-home .hero-bubble .hero-info {
+        grid-area: info;
+        padding: 0 !important;
+        min-width: 0;
+    }
+    #page-home .hero-bubble .hero-play {
+        grid-area: play;
+        border-top: 0 !important;
+        border-left: 0 !important;
+        min-height: 0 !important;
+        flex: none !important;
+        padding: 4px 2px !important;
+        align-items: center;
+    }
+    #page-home .hero-actions {
+        display: flex !important;
+        margin-top: 0 !important;
+        padding-top: 10px;
+    }
+    #page-home .hero-actions .btn {
+        width: auto !important;
+        padding: 0 14px !important;
+    }
+}
+
+/* Launch button: themed Liquid Glass instead of a solid slab */
+#page-home .hero-play .play-button {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent) 88%, transparent) 0%,
+        color-mix(in srgb, var(--accent) 46%, transparent) 100%) !important;
+    color: var(--accent-text, #0A0E16) !important;
+    border: 1px solid color-mix(in srgb, var(--accent) 70%, transparent) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
+        0 14px 30px color-mix(in srgb, var(--accent) 34%, transparent) !important;
+    -webkit-backdrop-filter: blur(20px) saturate(160%) !important;
+    backdrop-filter: blur(20px) saturate(160%) !important;
+}
+#page-home .hero-play .play-button:hover:not(:disabled) {
+    background: linear-gradient(135deg,
+        color-mix(in srgb, var(--accent) 100%, transparent) 0%,
+        color-mix(in srgb, var(--accent) 62%, transparent) 100%) !important;
+    box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.55),
+        0 18px 38px color-mix(in srgb, var(--accent) 46%, transparent) !important;
+}
+/* Status card picks up the active accent */
+#page-home .status-bubble {
+    background: linear-gradient(120deg,
+        color-mix(in srgb, var(--accent) 16%, var(--glass-bg)) 0%,
+        var(--glass-bg) 62%) !important;
+    border-color: color-mix(in srgb, var(--accent) 30%, var(--lg-edge)) !important;
+}
+
+/* Quick parameters: every button label fits */
+#page-home .quick-grid { gap: 6px !important; }
+#page-home .quick-grid .btn {
+    height: 28px;
+    padding: 0 5px !important;
+    font-size: 10px !important;
+    letter-spacing: -0.01em;
+}
+
+/* --- Sidebar: active-build widget + stable icon boxes --------------------- */
+html body .sidebar .sidebar-island.island-mid {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    min-height: 118px;
+    padding: 10px;
+    overflow: hidden;
+    cursor: pointer;
+    text-align: left;
+    font: inherit;
+    color: #fff;
+    flex: 0 1 auto;
+}
+html body .sidebar .sidebar-island.island-mid .sbw-cover {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+}
+html body .sidebar .sidebar-island.island-mid::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: linear-gradient(to top, rgba(0, 0, 0, 0.88) 0%, rgba(0, 0, 0, 0.45) 48%, rgba(0, 0, 0, 0.1) 100%);
+    pointer-events: none;
+}
+html body .sidebar .sidebar-island.island-mid .sbw-info {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+}
+.sbw-eyebrow {
+    font: 700 8.5px/1 'Segoe UI', system-ui;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.7);
+}
+.sbw-name {
+    font: 600 12px/1.25 'Segoe UI', system-ui;
+    color: #fff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sbw-version {
+    font: 500 10px/1.3 'Segoe UI', system-ui;
+    color: rgba(255, 255, 255, 0.72);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+html body .sidebar .nav-btn {
+    height: 44px;
+    padding: 2px 10px 2px 2px;
+    gap: 10px;
+    border-radius: var(--r-card);
+}
+html body .sidebar .nav-btn .nav-icon {
+    width: 40px;
+    height: 40px;
+    flex: 0 0 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform: none !important;
+}
+html body .sidebar[data-collapsed="true"] .sidebar-inner { padding: 12px 6px !important; }
+html body .sidebar[data-collapsed="true"] .sidebar-island { padding: 4px; }
+html body .sidebar[data-collapsed="true"] .nav-btn {
+    width: 100%;
+    height: 44px;
+    padding: 2px;
+    margin: 0;
+    gap: 0;
+    justify-content: flex-start;
+    border-radius: var(--r-card);
+    transform: none !important;
+}
+html body .sidebar[data-collapsed="true"] .nav-indicator { display: none !important; }
+html body .sidebar[data-collapsed="true"] .nav-btn[aria-selected="true"],
+html body .sidebar[data-collapsed="true"] .nav-btn[aria-selected="true"]:hover {
+    background: color-mix(in srgb, var(--accent) 22%, transparent) !important;
+    color: var(--text-main) !important;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 34%, transparent) !important;
+    transform: none !important;
+}
+html body .sidebar[data-collapsed="true"] .bubble-brand .brand-logo,
+html body .sidebar[data-collapsed="true"] .bubble-brand .brand-text { display: none !important; }
+html body .sidebar[data-collapsed="true"] .bubble-brand {
+    min-height: 44px;
+    padding: 4px;
+    justify-content: center;
+}
+html body .sidebar[data-collapsed="true"] .bubble-brand .sidebar-toggle { margin: 0 auto; }
+html body .sidebar[data-collapsed="true"] .island-mid {
+    min-height: 0;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    margin: 0 auto;
+    border-radius: 12px !important;
+    overflow: hidden;
+}
+html body .sidebar[data-collapsed="true"] .island-mid .sbw-info { display: none !important; }
+
+/* --- Collapsed popover: icon-only column, opens upwards ------------------- */
+#profile-popover.compact {
+    width: 52px !important;
+    padding: 6px 5px !important;
+}
+#profile-popover.compact .profile-popover-head { display: none !important; }
+#profile-popover.compact .profile-popover-item { justify-content: center; padding: 10px 0; }
+#profile-popover.compact .profile-popover-item > span { display: none !important; }
+#profile-popover.compact .profile-popover-item svg { width: 18px; height: 18px; }
+
+/* --- Accounts modal ------------------------------------------------------- */
+#modal-body .profile-accounts-pane {
+    margin: 0;
+    padding: 0;
+    border-left: 0;
+    gap: 6px;
+}
+#modal-body .profile-nickname-list {
+    max-height: 240px;
+    gap: 4px;
+}
+#modal-body .profile-nickname-item {
+    padding: 9px 10px;
+    font-size: 12.5px;
+    border-radius: var(--r-field);
+    background: var(--bg-card-alt);
+}
+#modal-body .profile-nickname-remove {
+    width: 30px;
+    height: 30px;
+    border-radius: var(--r-field);
+}
+#modal-body .profile-accounts-pane .profile-popover-item.compact {
+    padding: 10px 12px;
+    border-radius: var(--r-field);
+    background: var(--bg-card-alt);
+    font-size: 12px;
+}
+
+/* --- Skins: "Избранное" scrolls with the catalog --------------------------- */
+#page-skins .skins-grid-container .favorites-section { grid-column: 1 / -1; }
