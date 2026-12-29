@@ -2,7 +2,7 @@
 ; Compile with build_setup.bat (adds a UTF-8 BOM so Cyrillic strings are read correctly).
 
 #ifndef MyAppVersion
-  #define MyAppVersion "1.1.2"
+  #define MyAppVersion "1.1.3"
 #endif
 #define MyAppName "NOVA Launcher"
 #define MyAppPublisher "NOVA Launcher"

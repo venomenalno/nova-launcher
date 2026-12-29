@@ -8957,3 +8957,273 @@ html[data-theme="light"] .disk-chip-drive { color: var(--text-main); }
 #page-home .hero-banner-eyebrow { color: var(--text-muted); }
 #page-home .hero-banner-version { color: var(--text-muted) !important; }
 #page-home .hero-banner-name { color: var(--text-main); }
+
+/* =====================================================================
+   NOVA v1.1.3 — Liquid Glass surfaces, crisp wallpaper, compact Home
+   ===================================================================== */
+:root {
+    --glass-bg: color-mix(in srgb, var(--bg-card) 72%, transparent);
+    --glass-bg-strong: color-mix(in srgb, var(--bg-card) 86%, transparent);
+    --glass-border: rgba(255, 255, 255, 0.14);
+    --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.25), 0 8px 24px rgba(0, 0, 0, 0.28);
+    --glass-spring: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease,
+        border-color 0.2s ease, box-shadow 0.2s ease, color 0.2s ease;
+}
+html[data-theme="light"] {
+    --glass-bg: rgba(255, 255, 255, 0.78);
+    --glass-bg-strong: rgba(255, 255, 255, 0.88);
+    --glass-border: rgba(22, 32, 46, 0.1);
+    --glass-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.85), 0 8px 24px rgba(22, 32, 46, 0.1);
+}
+
+/* Wallpaper stays crisp: no blur, only a soft graphite dim */
+#page-home .home-wallpaper-img {
+    filter: saturate(0.94) brightness(0.82);
+    transform: scale(1.02);
+}
+html[data-theme="light"] #page-home .home-wallpaper-img {
+    filter: saturate(0.96) brightness(1.02);
+}
+
+/* Liquid Glass surfaces for cards, panels and rows */
+.card,
+#page-home .glass-bubble,
+.profile-popover,
+.disk-popover,
+.modal,
+.toast,
+.version-row,
+.skin-card,
+.build-card,
+.segmented,
+.chat-shell,
+.filter-panel,
+.mods-toolbar,
+.versions-toolbar {
+    background: var(--glass-bg) !important;
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid var(--glass-border) !important;
+    box-shadow: var(--glass-shadow) !important;
+    transition: var(--glass-spring) !important;
+}
+
+/* Liquid Glass buttons */
+.btn,
+.icon-btn,
+.category-pill,
+.seg-btn,
+.dock-btn {
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    box-shadow: var(--glass-shadow) !important;
+    transition: var(--glass-spring) !important;
+}
+.btn:hover:not(:disabled),
+.icon-btn:hover:not(:disabled),
+.category-pill:hover {
+    transform: translateY(-1px) scale(1.02);
+}
+.btn:active:not(:disabled),
+.icon-btn:active:not(:disabled),
+.category-pill:active {
+    transform: scale(0.97);
+}
+.btn-secondary {
+    background: color-mix(in srgb, var(--bg-elevated) 76%, transparent) !important;
+    border: 1px solid var(--glass-border) !important;
+}
+.btn-outline {
+    background: color-mix(in srgb, var(--bg-elevated) 55%, transparent) !important;
+    border: 1px solid var(--glass-border) !important;
+    color: var(--text-main) !important;
+}
+.btn-primary,
+.btn-success {
+    box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.65), 0 8px 24px rgba(0, 0, 0, 0.28) !important;
+}
+.build-card:hover,
+.skin-card:hover,
+.version-row:hover,
+.card:hover {
+    transform: translateY(-1px) scale(1.008);
+    border-color: var(--border-strong) !important;
+}
+.build-card:active,
+.skin-card:active {
+    transform: scale(0.985);
+}
+
+/* Big rectangular Liquid Glass play button */
+#page-home .hero-play .play-button {
+    width: 168px !important;
+    height: 92px !important;
+    border-radius: 16px !important;
+    flex-direction: column;
+    gap: 2px;
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    backdrop-filter: blur(18px) saturate(150%);
+    transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.2s ease, box-shadow 0.2s ease;
+}
+#page-home .hero-play .play-button:hover:not(:disabled) {
+    transform: translateY(-2px) scale(1.03) !important;
+}
+#page-home .hero-play .play-button:active:not(:disabled) { transform: scale(0.96) !important; }
+#page-home .play-button .play-icon { width: 30px; height: 30px; }
+#page-home .play-button .play-icon svg { width: 30px; height: 30px; }
+#page-home .play-ring { display: none !important; }
+
+/* Three action cards always in one compact row */
+#page-home .command-actions {
+    display: grid !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    align-items: stretch;
+}
+#page-home .command-actions .glass-bubble {
+    min-height: 148px !important;
+    padding: 12px 13px !important;
+    gap: 6px;
+    overflow: hidden;
+}
+#page-home .command-actions .bubble-title {
+    font-size: 11.5px;
+    margin-bottom: 2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#page-home .command-actions .btn {
+    min-width: 0;
+    height: 28px;
+    padding: 0 8px;
+    font-size: 10.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+#page-home .quick-grid { gap: 5px; }
+#page-home .popular-builds-list { gap: 4px; }
+
+/* Dense "Мои сборки" grid without big gaps or overflowing text */
+#page-home .home-builds { margin-top: 14px; }
+#page-home .home-builds-title { margin: 4px 0 10px; font-size: 16px; }
+#page-home .home-builds-grid,
+#builds-zone-all.home-builds-grid {
+    gap: 12px !important;
+    padding: 0 !important;
+}
+#page-home .builds-rail { gap: 12px !important; }
+#page-home .build-card .build-info > div {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#page-home .build-card .build-meta { min-width: 0; overflow: hidden; }
+#page-home .build-card .chip-loader,
+#page-home .build-card .build-playtime {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+#page-home .build-card .build-playtime { flex: 0 1 auto; }
+
+/* Collapsed sidebar: centred avatar only, popover opens to the right */
+.sidebar[data-collapsed="true"] .sidebar-profile-wrap {
+    padding: 8px 4px 0;
+}
+.sidebar[data-collapsed="true"] .bubble-profile {
+    justify-content: center !important;
+    gap: 0 !important;
+    padding: 8px 0 !important;
+    min-height: 48px;
+}
+.sidebar[data-collapsed="true"] .bubble-profile .account-info,
+.sidebar[data-collapsed="true"] .bubble-profile .profile-caret {
+    display: none !important;
+}
+.sidebar[data-collapsed="true"] .bubble-profile .account-avatar {
+    width: 34px !important;
+    height: 34px !important;
+    margin: 0 auto !important;
+}
+.sidebar[data-collapsed="true"] .profile-popover {
+    position: fixed !important;
+    left: 76px !important;
+    right: auto !important;
+    bottom: 16px !important;
+    top: auto !important;
+    width: 220px !important;
+    z-index: 9999 !important;
+}
+
+/* Soft, matte light theme */
+html[data-theme="light"] {
+    --bg: #e6e9ef;
+    --bg-start: #eceef2;
+    --bg-end: #e0e4ea;
+    --bg-card: rgba(255, 255, 255, 0.78);
+    --bg-card-alt: rgba(255, 255, 255, 0.64);
+    --bg-card-hover: rgba(255, 255, 255, 0.92);
+    --bg-elevated: rgba(255, 255, 255, 0.84);
+    --bg-input: rgba(255, 255, 255, 0.78);
+    --border: rgba(22, 32, 46, 0.1);
+    --border-soft: rgba(22, 32, 46, 0.07);
+    --text: #1b2431;
+    --text-muted: #55637a;
+    --text-dim: #7f8ea3;
+}
+html[data-theme="light"] .card,
+html[data-theme="light"] .version-row,
+html[data-theme="light"] .skin-card,
+html[data-theme="light"] .build-card,
+html[data-theme="light"] #page-home .glass-bubble {
+    background: rgba(255, 255, 255, 0.78) !important;
+}
+html[data-theme="light"] #page-home .glass-bubble.hero-bubble {
+    background: linear-gradient(155deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.7) 100%) !important;
+}
+
+/* v1.1.3: a collapsed rail must not clip the fixed profile popover */
+.sidebar[data-collapsed="true"] {
+    contain: none !important;
+    overflow: visible !important;
+}
+
+/* =====================================================================
+   HOME v1.1.3 — fit polish: header at 1280px, quick-param values
+   ===================================================================== */
+@media (max-width: 1440px) {
+    #page-home .page-header { gap: 16px; }
+    #page-home .header-right {
+        gap: 10px;
+        flex-shrink: 1;
+        min-width: 0;
+        justify-content: flex-end;
+    }
+    #page-home .search-wrap { min-width: 0; }
+    #page-home .search-wrap .form-input { width: 168px; }
+    #page-home .home-stats { gap: 14px; }
+}
+
+#page-home .param-row { gap: 8px; min-width: 0; }
+#page-home .param-row > span:first-child { flex-shrink: 0; }
+#page-home .param-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Light surfaces need deeper chip ink: the pastel dark-theme tones vanish. */
+html[data-scheme="light"] .chip-info { background: rgba(60, 120, 190, 0.12); border-color: rgba(60, 120, 190, 0.28); color: #2a6aa8; }
+html[data-scheme="light"] .chip-success { background: rgba(46, 160, 90, 0.13); border-color: rgba(46, 160, 90, 0.3); color: #1f7a44; }
+html[data-scheme="light"] .chip-warning { background: rgba(200, 150, 30, 0.15); border-color: rgba(200, 150, 30, 0.32); color: #8a6410; }
+html[data-scheme="light"] .chip-danger { background: rgba(210, 70, 80, 0.12); border-color: rgba(210, 70, 80, 0.3); color: #a83038; }
+html[data-scheme="light"] .build-card .chip-loader.loader-vanilla { background: rgba(60, 140, 60, 0.14); border-color: rgba(60, 140, 60, 0.28); color: #2c6e2c; }
+html[data-scheme="light"] .build-card .chip-loader.loader-fabric { background: rgba(170, 130, 70, 0.14); border-color: rgba(170, 130, 70, 0.28); color: #7d5b24; }
+html[data-scheme="light"] .build-card .chip-loader.loader-forge,
+html[data-scheme="light"] .build-card .chip-loader.loader-forgeoptifine { background: rgba(190, 110, 50, 0.14); border-color: rgba(190, 110, 50, 0.28); color: #8a4a1c; }
+html[data-scheme="light"] .build-card .chip-loader.loader-neoforge { background: rgba(190, 150, 30, 0.14); border-color: rgba(190, 150, 30, 0.28); color: #7d6112; }

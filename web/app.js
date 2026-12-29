@@ -1632,7 +1632,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.2'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.3'} · портативный режим`;
     }
 
     function renderHome() {
@@ -4582,15 +4582,20 @@
         const name = theme.name || 'dark';
         const colors = Object.assign({ gradient_top: '#0b0b0d', background: '#0b0b0d', accent: '#ffffff' }, theme.colors || {});
         root.dataset.theme = name;
+        root.dataset.scheme = luminance((theme.colors || {}).background || (name === 'light' ? '#e6e9ef' : '#0b0b0d')) > 0.55 ? 'light' : 'dark';
         // A white graphite accent is invisible on the light palette: fall back to ink.
-        const accentColor = name === 'light' && luminance(colors.accent) > 0.8 ? '#16202E' : colors.accent;
+        const light = luminance(colors.background) > 0.55;
+        const rawAccent = name === 'light' && luminance(colors.accent) > 0.8 ? '#16202E' : colors.accent;
+        // On a light backdrop a bright accent reads as a smear: deepen it so the
+        // chips, borders and labels keep their contrast.
+        const accentColor = light ? mixHex(rawAccent, '#000000', 0.28) : rawAccent;
         root.style.setProperty('--c-grad', colors.gradient_top);
         root.style.setProperty('--c-bg', colors.background);
         root.style.setProperty('--c-accent', accentColor);
 
-        const light = luminance(colors.background) > 0.55;
         const fg = light ? '#16202E' : '#F0F4FA';
         root.style.setProperty('--theme-fg', fg);
+        root.style.setProperty('--bg-elevated', light ? mixHex(colors.background, '#ffffff', 0.7) : mixHex(colors.background, '#ffffff', 0.12));
         const sidebarBg = name === 'custom'
             ? (colors.sidebar_bg || mixHex(colors.background, '#000000', 0.35))
             : (name === 'light' ? '#EDF2F8' : '#0f0f11');
@@ -4708,10 +4713,60 @@
         }, 350);
     }
 
+    // Ready-made full palettes: a deep tinted backdrop harmonised with the accent.
+    // Each preset has a dark (deep) and a light (soft tint) variant.
+    const ACCENT_PRESETS = {
+        '#FF4D4D': {
+            dark: { gradient_top: '#2a1318', background: '#170c0f', accent: '#FF4D4D', sidebar_bg: '#100a0c' },
+            light: { gradient_top: '#f9edee', background: '#f5e8e9', accent: '#E5484D', sidebar_bg: '#efe1e3' },
+        },
+        '#FF9F1C': {
+            dark: { gradient_top: '#2a1c0e', background: '#17110a', accent: '#FF9F1C', sidebar_bg: '#100c07' },
+            light: { gradient_top: '#faf4ea', background: '#f6efe4', accent: '#D9821A', sidebar_bg: '#f0e7d9' },
+        },
+        '#FFD60A': {
+            dark: { gradient_top: '#262310', background: '#15130a', accent: '#FFD60A', sidebar_bg: '#0f0e07' },
+            light: { gradient_top: '#f9f7e9', background: '#f5f3e2', accent: '#C9A400', sidebar_bg: '#efeccf' },
+        },
+        '#34D399': {
+            dark: { gradient_top: '#10241c', background: '#0b1612', accent: '#34D399', sidebar_bg: '#08100d' },
+            light: { gradient_top: '#edf5ef', background: '#e6efe9', accent: '#1FA97A', sidebar_bg: '#dfeae3' },
+        },
+        '#00D4FF': {
+            dark: { gradient_top: '#0f2531', background: '#0a151b', accent: '#00D4FF', sidebar_bg: '#071016' },
+            light: { gradient_top: '#ebf5f8', background: '#e4eff3', accent: '#0B9FC4', sidebar_bg: '#dbe8ee' },
+        },
+        '#4C7DFF': {
+            dark: { gradient_top: '#141c33', background: '#0d1120', accent: '#4C7DFF', sidebar_bg: '#080b15' },
+            light: { gradient_top: '#eef2fa', background: '#e8ecf6', accent: '#3F6EE6', sidebar_bg: '#dfe5f2' },
+        },
+        '#A855F7': {
+            dark: { gradient_top: '#1e1430', background: '#130d1c', accent: '#A855F7', sidebar_bg: '#0c0814' },
+            light: { gradient_top: '#f4effa', background: '#efe9f6', accent: '#8E44E0', sidebar_bg: '#e7dff1' },
+        },
+    };
+
+    function applyPresetTheme(preset) {
+        if (!state.theme) state.theme = { name: 'custom', colors: {} };
+        state.theme.name = 'custom';
+        state.theme.colors = Object.assign({}, state.theme.colors || {}, preset);
+        applyTheme(state.theme);
+        fillThemeControls();
+        if (accentSaveTimer) window.clearTimeout(accentSaveTimer);
+        call('set_theme', 'custom', state.theme.colors).catch(() => {});
+    }
+
     function onAccentPreset(event) {
         const swatch = event.target.closest('[data-accent]');
         if (!swatch) return;
-        setAccent(swatch.dataset.accent, true);
+        const key = String(swatch.dataset.accent || '').toUpperCase();
+        const preset = ACCENT_PRESETS[key];
+        if (!preset) {
+            setAccent(swatch.dataset.accent, true);
+            return;
+        }
+        const lightNow = state.theme && state.theme.name === 'light';
+        applyPresetTheme(lightNow ? preset.light : preset.dark);
     }
 
     function onAccentHue(event) {
