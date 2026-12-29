@@ -126,7 +126,20 @@
         vanilla: 'icon-vanilla',
         fabric: 'icon-fabric',
         forge: 'icon-forge',
+        neoforge: 'icon-neoforge',
+        quilt: 'icon-quilt',
+        optifine: 'icon-optifine',
     }[baseLoader(loader)] || 'icon-vanilla');
+
+    const LOADER_SVG = {
+        vanilla: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6l8.2 4.5v9.8L12 21.4 3.8 16.9V7.1z"></path><path d="M3.8 7.1L12 11.6l8.2-4.5"></path><path d="M12 11.6v9.8"></path><path d="M8 4.9l8.2 4.5"></path></svg>',
+        fabric: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 6a2 2 0 0 1 2-2h12v4H7a2 2 0 0 1-2-2z"></path><path d="M5 6v12a2 2 0 0 0 2 2h12V8"></path><path d="M19 20a2 2 0 0 0 2-2v-2h-2"></path><path d="M9 11h7"></path><path d="M9 14.5h7"></path><path d="M9 18h4"></path></svg>',
+        forge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h12l3 3h-5"></path><path d="M7 7v4h7l1 3H9v3h7v3H6v-3"></path><path d="M11 14v3"></path></svg>',
+        neoforge: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3.2"></circle><path d="M12 2.8v3"></path><path d="M12 18.2v3"></path><path d="M2.8 12h3"></path><path d="M18.2 12h3"></path><path d="M5.5 5.5l2.1 2.1"></path><path d="M16.4 16.4l2.1 2.1"></path><path d="M18.5 5.5l-2.1 2.1"></path><path d="M7.6 16.4l-2.1 2.1"></path></svg>',
+        quilt: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19.5 4.5c-6.5 0-12 4.6-12 10.7L6 18.5l-1.5 2.5 2.5-1.5 2.8-2"></path><path d="M7.5 17.5L18 7"></path><path d="M11.5 13.5h4.2"></path><path d="M13.5 11v-3"></path></svg>',
+        optifine: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.8"></circle><circle cx="10.5" cy="10.5" r="2.8"></circle><path d="M15.6 15.6L20.8 20.8"></path></svg>',
+    };
+    const loaderIconSvg = (loader) => LOADER_SVG[baseLoader(loader)] || LOADER_SVG.vanilla;
 
     const splitKey = (key) => {
         const index = String(key).indexOf(':');
@@ -386,7 +399,23 @@
         }
 
         const profileBubble = $('#profile-bubble');
-        if (profileBubble) profileBubble.addEventListener('click', openNicknameModal);
+        const profilePopover = $('#profile-popover');
+        if (profileBubble && profilePopover) {
+            profileBubble.addEventListener('click', () => toggleProfileMenu());
+            profileBubble.addEventListener('keydown', (event) => {
+                if (event.key === 'Enter' || event.key === ' ') {
+                    event.preventDefault();
+                    toggleProfileMenu();
+                }
+            });
+            profilePopover.addEventListener('click', onProfileMenuClick);
+            document.addEventListener('click', (event) => {
+                if (!event.target.closest('#sidebar-profile-wrap')) closeProfileMenu();
+            });
+            document.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape') closeProfileMenu();
+            });
+        }
 
         const profileChip = $('#profile-chip');
         const profileMenu = $('#profile-menu');
@@ -469,7 +498,7 @@
 
         // Сборки: создание и поиск
         $('#btn-create-build').addEventListener('click', openCreateBuildDialog);
-        $('#build-create-card').addEventListener('click', openCreateBuildDialog);
+        if ($('#build-create-card')) $('#build-create-card').addEventListener('click', openCreateBuildDialog);
         const diskChip = $('#disk-chip');
         if (diskChip) {
             diskChip.setAttribute('role', 'button');
@@ -502,8 +531,8 @@
         });
         if ($('#btn-change-disk')) $('#btn-change-disk').addEventListener('click', openDiskPickerDialog);
         $('#build-search').addEventListener('input', onBuildSearch);
-        $('#btn-popular-builds').addEventListener('click', scrollToBuilds);
-        $('#home-popular-builds').addEventListener('click', (event) => {
+        if ($('#btn-popular-builds')) $('#btn-popular-builds').addEventListener('click', scrollToBuilds);
+        if ($('#home-popular-builds')) $('#home-popular-builds').addEventListener('click', (event) => {
             const card = event.target.closest('[data-build-id]');
             if (card) selectBuild(card.dataset.buildId);
         });
@@ -928,13 +957,18 @@
         avatar.style.backgroundImage = `url("${headSrc}")`;
         const heroHead = $('#hero-head');
         if (heroHead) heroHead.src = headSrc;
-        $('#greeting').textContent = `ПРИВЕТ, ${nickname.toUpperCase()}`;
+        const greeting = $('#greeting');
+        if (greeting) greeting.textContent = `ПРИВЕТ, ${nickname.toUpperCase()}`;
         renderProfileMenu();
     }
 
     function renderProfileMenu() {
         const nameNode = $('#profile-menu-name');
         if (nameNode) nameNode.textContent = state.account.nickname || 'Player';
+        const popoverAvatar = $('#popover-avatar');
+        if (popoverAvatar) {
+            popoverAvatar.style.backgroundImage = `url("${state.account.avatar || 'vendor/steve_head.png'}")`;
+        }
         const sec = securityState();
         const linkState = $('#profile-link-state');
         if (linkState) {
@@ -961,24 +995,68 @@
     }
 
     function toggleProfileMenu() {
-        const menu = $('#profile-menu');
-        const chip = $('#profile-chip');
+        const menu = $('#profile-popover');
+        const chip = $('#profile-bubble');
         if (!menu || !chip) return;
         const open = menu.hidden;
         menu.hidden = !open;
         chip.setAttribute('aria-expanded', String(open));
-        if (open) renderProfileMenu();
+        if (open) {
+            const pane = $('#profile-accounts-pane');
+            if (pane) pane.hidden = true;
+            const accountsBtn = $('#btn-profile-accounts');
+            if (accountsBtn) accountsBtn.setAttribute('aria-expanded', 'false');
+            renderProfileMenu();
+        }
     }
 
     function closeProfileMenu() {
-        const menu = $('#profile-menu');
-        const chip = $('#profile-chip');
+        const menu = $('#profile-popover');
+        const chip = $('#profile-bubble');
         if (!menu || !chip) return;
         menu.hidden = true;
         chip.setAttribute('aria-expanded', 'false');
     }
 
+    function openHelpModal() {
+        openModal({
+            title: 'Помощь',
+            body: `
+                <div class="help-list">
+                    <div class="help-item"><strong>Создать сборку</strong><span>Нажмите «+ Создать сборку», выберите версию и загрузчик (Vanilla, Fabric, Forge, NeoForge, Quilt, OptiFine).</span></div>
+                    <div class="help-item"><strong>Запуск игры</strong><span>Выберите карточку сборки в сетке — она появится в нижней панели, затем нажмите «▶ Играть». Java и файлы скачаются автоматически.</span></div>
+                    <div class="help-item"><strong>Моды и ресурсы</strong><span>Кнопка «Моды» в нижней панели открывает каталог для выбранной сборки и папку profiles\\&lt;id&gt;\\mods.</span></div>
+                    <div class="help-item"><strong>Сменить версию</strong><span>Кнопка «Сменить версию» в нижней панели или вкладка «Версии» слева.</span></div>
+                    <div class="help-item"><strong>Друзья и сервер</strong><span>Раздел «Друзья» синхронизирует статус и чат, «Сервер» поднимает свою комнату с кодом подключения.</span></div>
+                    <div class="help-item"><strong>Если что-то не запускается</strong><span>Откройте «Настройки» → «Обслуживание» → «Открыть логи» и проверьте папку игры.</span></div>
+                </div>`,
+            footer: '<button class="btn btn-primary" type="button" id="btn-help-close">Понятно</button>',
+        });
+        const close = $('#btn-help-close');
+        if (close) close.addEventListener('click', closeModal);
+    }
+
     async function onProfileMenuClick(event) {
+        if (event.target.closest('#btn-profile-settings')) {
+            closeProfileMenu();
+            navigate('settings');
+            return;
+        }
+        if (event.target.closest('#btn-profile-help')) {
+            closeProfileMenu();
+            openHelpModal();
+            return;
+        }
+        if (event.target.closest('#btn-profile-accounts')) {
+            const pane = $('#profile-accounts-pane');
+            const btn = event.target.closest('#btn-profile-accounts');
+            if (!pane) return;
+            const open = pane.hidden;
+            pane.hidden = !open;
+            btn.setAttribute('aria-expanded', String(open));
+            if (open) renderProfileMenu();
+            return;
+        }
         const removeBtn = event.target.closest('[data-profile-remove]');
         if (removeBtn) {
             closeProfileMenu();
@@ -1553,9 +1631,8 @@
         });
     }
     function renderSidebar() {
-        $('#app-version').textContent = `v${(state.system && state.system.app_version) || '1.0.7'} · портативный режим`;
-        const label = state.profile ? (state.profile.label || state.profile.mc_version || state.profile.installed_id) : '';
-        $('#sidebar-version').textContent = label ? `Сборка: ${label}` : 'Сборка не выбрана';
+        const versionNode = $('#app-version');
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.1.0'} · портативный режим`;
     }
 
     function renderHome() {
@@ -1563,10 +1640,14 @@
         const system = state.system || {};
         const ramMb = system.ram_mb || 4096;
         const drive = system.drive || (system.game_dir || '').slice(0, 2).toUpperCase();
-        $('#disk-chip').innerHTML = `<span class="disk-chip-drive">${escapeHtml(drive || '—')}</span><span class="disk-chip-sep">·</span><span class="disk-chip-space">${escapeHtml(system.free_space || '—')} свободно</span><span class="disk-chip-caret" aria-hidden="true">▾</span>`;
-        $('#meta-ram').textContent = `RAM · ${ramText(ramMb).split(' (')[0].toUpperCase()}`;
-        $('#meta-java').textContent = 'JAVA · АВТО';
-        $('#meta-disk').textContent = drive || '—';
+        const diskChipNode = $('#disk-chip');
+        if (diskChipNode) diskChipNode.innerHTML = `<span class="disk-chip-drive">${escapeHtml(drive || '—')}</span><span class="disk-chip-sep">·</span><span class="disk-chip-space">${escapeHtml(system.free_space || '—')} свободно</span><span class="disk-chip-caret" aria-hidden="true">▾</span>`;
+        const metaRam = $('#meta-ram');
+        if (metaRam) metaRam.textContent = `RAM · ${ramText(ramMb).split(' (')[0].toUpperCase()}`;
+        const metaJava = $('#meta-java');
+        if (metaJava) metaJava.textContent = 'JAVA · АВТО';
+        const metaDisk = $('#meta-disk');
+        if (metaDisk) metaDisk.textContent = drive || '—';
 
         // Чип профиля в шапке (голова скина + ник)
         const chipAvatar = $('#chip-avatar');
@@ -1588,6 +1669,13 @@
             $('#stat-total-builds').textContent = result.total || 0;
             $('#stat-total-playtime').textContent = playtimeLabel(result.total_playtime);
             state.builds = result.builds || [];
+            const summary = $('#home-builds-summary');
+            if (summary) {
+                const count = state.builds.length;
+                summary.textContent = count
+                    ? `Сборок: ${count} · выберите карточку, чтобы запустить её из нижней панели`
+                    : 'Создайте первую сборку — установка и Java подтянутся сами';
+            }
             renderBuildsGrid(state.builds, activeId);
             renderVersions();
             if (activeChanged) {
@@ -1692,25 +1780,43 @@
         return `${Math.floor(value / 60)} мин`;
     }
 
+    function loaderKeyForBuild(build) {
+        return String(build.loader || build.loader_name || 'vanilla').toLowerCase().replace(/[^a-z]/g, '');
+    }
+
     function buildCardMarkup(build, activeId) {
         const installed = build.installed ? 'installed' : '';
         const isActive = build.id === activeId ? 'active is-selected' : '';
         const coverUrl = coverForBuild(build);
         const coverFallback = bundledCoverForBuild(build);
         const loader = build.loader_name || 'Vanilla';
+        const loaderKey = loaderKeyForBuild(build);
         return `
             <div class="build-card ${installed} ${isActive}" data-build-id="${escapeHtml(build.id || '')}" data-build-name="${escapeHtml(build.name || '')}" data-build-version="${escapeHtml(build.mc_version || '')}" data-build-cover="${escapeHtml(coverUrl)}" data-build-cover-fallback="${escapeHtml(coverFallback)}">
-                <div class="build-cover" style="background-image: linear-gradient(180deg, rgba(5, 9, 18, 0.02) 20%, rgba(5, 9, 18, 0.32) 52%, rgba(5, 9, 18, 0.96) 100%), url('${escapeHtml(coverUrl)}'), url('${escapeHtml(coverFallback)}')"></div>
+                <div class="build-cover" style="background-image: url('${escapeHtml(coverUrl)}'), url('${escapeHtml(coverFallback)}')"></div>
+                <button class="btn-configure" type="button" title="Настроить сборку" aria-label="Настроить сборку ${escapeHtml(build.name || '')}">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.4"></circle><circle cx="12" cy="12" r="1.4"></circle><circle cx="19" cy="12" r="1.4"></circle></svg>
+                </button>
                 <div class="build-info">
-                    <div class="build-name">${escapeHtml(build.name || '')}</div>
+                    <div class="build-name" title="${escapeHtml(build.name || '')}">${escapeHtml(build.name || '')}</div>
                     <div class="build-sub">Minecraft ${escapeHtml(build.mc_version || '')}</div>
                     <div class="build-meta">
-                        <span class="chip-loader">${escapeHtml(loader)}</span>
-                        <span class="build-playtime">${playtimeLabel(build.playtime)}</span>
+                        <span class="chip-loader loader-${escapeHtml(loaderKey)}">${escapeHtml(loader)}</span>
+                        <span class="build-playtime" title="Время в игре">${playtimeLabel(build.playtime)} в игре</span>
                     </div>
                 </div>
-                <div class="build-actions"><button class="btn-configure" type="button" title="Настроить сборку" aria-label="Настроить сборку ${escapeHtml(build.name || '')}">Настроить</button></div>
             </div>`;
+    }
+
+    function renderDockCover(builds, activeId) {
+        const cover = $('#dock-cover');
+        if (!cover) return;
+        const build = (builds || []).find((item) => item.id === activeId) || (builds || [])[0];
+        const url = build ? coverForBuild(build) : '';
+        const fallback = build ? bundledCoverForBuild(build) : '';
+        cover.style.backgroundImage = url
+            ? `url('${escapeHtml(url)}'), url('${escapeHtml(fallback)}')`
+            : 'none';
     }
 
     function renderBuildsGrid(builds, activeId) {
@@ -1722,32 +1828,10 @@
             return `${build.name || ''} ${build.mc_version || ''} ${build.loader_name || ''}`.toLowerCase().includes(query);
         });
         const cards = filtered.map((build) => buildCardMarkup(build, activeId));
-        const emptyHtml = `<div class="empty-state">${query ? 'Сборок не найдено' : 'Пока нет сборок'}</div>`;
-        const railLeft = $('#builds-rail-left');
-        const railRight = $('#builds-rail-right');
-        const railSide = $('#builds-rail-side');
-        if (window.matchMedia('(min-width: 1381px)').matches) {
-            // Круговая компоновка: колонки сборок слева и справа от центра.
-            const half = Math.ceil(cards.length / 2);
-            if (railLeft) railLeft.innerHTML = cards.slice(0, half).join('');
-            if (railRight) railRight.innerHTML = cards.slice(half).join('');
-            if (railSide) railSide.innerHTML = '';
-            grid.innerHTML = cards.join('') || emptyHtml;
-        } else {
-            if (railLeft) railLeft.innerHTML = '';
-            if (railRight) railRight.innerHTML = '';
-            if (window.matchMedia('(min-width: 1101px)').matches && railSide) {
-                // Маленькое окно: первые 3 сборки — вертикальным столбиком справа,
-                // остальные — крупной сеткой ниже (скроллится вся страница).
-                railSide.innerHTML = cards.slice(0, 3).join('');
-                grid.innerHTML = cards.slice(3).join('');
-            } else {
-                if (railSide) railSide.innerHTML = '';
-                grid.innerHTML = cards.join('');
-            }
-            if (!grid.innerHTML.trim()) grid.innerHTML = emptyHtml;
-        }
+        const emptyHtml = `<div class="empty-state home-empty">${query ? 'Сборок не найдено' : 'Пока нет сборок — создайте первую'}</div>`;
+        grid.innerHTML = cards.join('') || emptyHtml;
         renderPopularBuilds(builds);
+        renderDockCover(builds, activeId);
         showBuildWallpaper(activeId);
     }
 
@@ -2331,6 +2415,14 @@
                 : 'Играть';
         button.setAttribute('aria-label', key);
         button.title = (window.I18N && window.I18N.t(key)) || key;
+        const label = $('#play-label');
+        if (label) {
+            label.textContent = state.gameRunning
+                ? 'Запущено'
+                : state.busy
+                    ? 'Подождите…'
+                    : ((window.I18N && window.I18N.t('Играть')) || 'Играть');
+        }
     }
 
     async function onCancelTask() {
@@ -2811,10 +2903,6 @@
         const favoriteKey = `${loader}:${item.kind === 'profile' ? item.installedId : item.mc}`;
         const favorite = state.favorites.includes(favoriteKey);
         const comboId = `${loader}|${item.mc}`;
-        const iconLetter = {
-            vanilla: 'V', fabric: 'F', forge: 'O', neoforge: 'N', quilt: 'Q',
-            optifine: 'OP', forgeoptifine: 'FO', fabricoptifine: 'FA',
-        }[loader] || 'C';
         const meta = item.kind === 'profile'
             ? `<span class="version-badge ${loaderBadge(loader)}">${UNIFIED_NAMES[loader] || loader}</span>${item.loaderVersion ? `<span>${escapeHtml(item.loaderVersion)}</span>` : ''}`
             : `<span class="version-badge ${loaderBadge(loader)}">${UNIFIED_NAMES[loader] || loader}</span>${item.snapshot ? '<span>снапшот</span>' : ''}`;
@@ -2828,7 +2916,7 @@
             ? `<button class="icon-btn icon-btn-danger" data-delete-version="${escapeHtml(item.installedId)}" title="Удалить версию с диска" aria-label="Удалить версию">${TRASH_SVG}</button>`
             : '';
         return `<div class="version-row ${selected ? 'selected' : ''}" ${item.kind === 'profile' ? `data-profile="${escapeHtml(item.installedId)}"` : `data-combo="${escapeHtml(comboId)}"`} data-combo-installed="${item.installed ? '1' : '0'}">
-            <div class="version-icon ${iconClass(loader)}">${iconLetter}</div>
+            <div class="version-icon ${iconClass(loader)}">${loaderIconSvg(loader)}</div>
             <div class="version-info">
                 <div class="version-name">${escapeHtml(name)}</div>
                 <div class="version-meta">
@@ -2852,7 +2940,7 @@
         const favorite = state.favorites.includes(favoriteKey);
         const type = entry.type === 'release' ? 'Релиз' : 'Снапшот';
         return `<div class="version-row ${selected ? 'selected' : ''}" data-version="${escapeHtml(entry.id)}">
-            <div class="version-icon ${iconClass('vanilla')}">V</div>
+            <div class="version-icon ${iconClass('vanilla')}">${loaderIconSvg('vanilla')}</div>
             <div class="version-info">
                 <div class="version-name">${escapeHtml(entry.id)}</div>
                 <div class="version-meta">
@@ -2877,7 +2965,7 @@
         const favorite = state.favorites.includes(favoriteKey);
         const loader = (profile.loader || 'vanilla').toLowerCase();
         return `<div class="version-row profile-row ${selected ? 'selected' : ''}" data-profile="${escapeHtml(profile.installed_id)}">
-            <div class="version-icon ${iconClass(loader)}">${loader === 'fabric' ? 'F' : loader === 'forge' ? 'O' : 'V'}</div>
+            <div class="version-icon ${iconClass(loader)}">${loaderIconSvg(loader)}</div>
             <div class="version-info">
                 <div class="version-name">${escapeHtml(profile.label || profile.installed_id)}</div>
                 <div class="version-meta">
