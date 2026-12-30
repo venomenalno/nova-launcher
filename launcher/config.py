@@ -24,7 +24,7 @@ _SAVE_SEQ = count()
 
 
 APP_NAME = "NOVA Launcher"
-APP_VERSION = "1.2.3"
+APP_VERSION = "1.2.4"
 MUTEX_NAME = "NOVA_Minecraft_Launcher_SingleInstance"
 
 # ---------------------------------------------------------------------------

@@ -12,10 +12,21 @@ in the bridge so it can report progress through the shared ProgressReporter.
 from __future__ import annotations
 
 import json
+import logging
+import time
 import zipfile
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+
+import requests
+
+logger = logging.getLogger("nova.mods")
+
+# Fabric publishes every loader build for each Minecraft version here.
+FABRIC_LOADER_META = "https://meta.fabricmc.net/v2/versions/loader/{version}"
+FABRIC_LOADER_CACHE_TTL = 6 * 3600
+_fabric_loader_cache: dict[str, tuple[float, str]] = {}
 
 
 PACK_TAGS: dict[str, dict[str, str]] = {
@@ -284,3 +295,61 @@ def pack_files(index: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         result.append({"path": path, "url": urls[0], "env": str(env.get("client") or "required")})
     return result
+
+
+# --------------------------------------------------------------- fabric meta
+
+def version_tuple(value: str) -> tuple[int, ...]:
+    """Comparable version key: "0.16.14" -> (0, 16, 14)."""
+    parts: list[int] = []
+    for chunk in str(value or "").replace("-", ".").replace("+", ".").split("."):
+        if not chunk.isdigit():
+            break
+        parts.append(int(chunk))
+    return tuple(parts)
+
+
+def latest_stable_fabric_loader(mc_version: str, force: bool = False) -> str:
+    """Newest stable Fabric loader build published for a Minecraft version.
+
+    Fabric keeps shipping loader builds after a Minecraft release, so a build
+    created months ago pins an old loader that newer mods refuse.  An empty
+    string means "unknown" (offline) and callers keep whatever they had.
+    """
+    version = str(mc_version or "").strip()
+    if not version:
+        return ""
+    cached = _fabric_loader_cache.get(version)
+    now = time.time()
+    if cached and not force and now - cached[0] < FABRIC_LOADER_CACHE_TTL:
+        return cached[1]
+    best = ""
+    try:
+        response = requests.get(
+            FABRIC_LOADER_META.format(version=version),
+            timeout=10,
+            headers={"User-Agent": "NovaLauncher"},
+        )
+        if response.status_code == 200:
+            for entry in response.json() or []:
+                loader = entry.get("loader") if isinstance(entry, dict) else None
+                if not isinstance(loader, dict) or not loader.get("stable"):
+                    continue
+                candidate = str(loader.get("version") or "").strip()
+                if candidate and (not best or version_tuple(candidate) > version_tuple(best)):
+                    best = candidate
+    except (requests.RequestException, ValueError) as exc:
+        logger.debug("Не удалось получить список Fabric Loader для %s: %s", version, exc)
+    if best:
+        _fabric_loader_cache[version] = (now, best)
+        return best
+    return cached[1] if cached else ""
+
+
+def fabric_loader_outdated(installed: str, latest: str) -> bool:
+    """True when the installed loader is older than the newest stable build."""
+    if not latest:
+        return False
+    if not installed:
+        return True
+    return version_tuple(latest) > version_tuple(installed)

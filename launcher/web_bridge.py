@@ -1392,9 +1392,13 @@ class NovaBridge:
                 reason = self._combined_supported(loader, mc_version)
                 if reason:
                     raise RuntimeError(reason)
+            if loader == "fabric" and not loader_version:
+                loader_version = modpack_catalog.latest_stable_fabric_loader(mc_version)
             found = self.builds.find_installed(mc_version, loader)
             if found is not None:
                 installed_id = found.installed_id
+                if not loader_version:
+                    loader_version = found.loader_version
             else:
                 installed_id = self.service.install_loader(
                     loader, mc_version, loader_version or None, self.reporter
@@ -1924,7 +1928,22 @@ class NovaBridge:
             # Publishing content is best effort (junction or plain copy): a
             # problem here must never stop the game from starting.
             logger.warning("Контент сборки %s опубликован частично", active["id"])
+        upgraded_from = (profile.loader_version or "", profile.installed_id)
         prepared = self.service.prepare_profile(profile, self.reporter)
+        if active is not None and (prepared.loader_version, prepared.installed_id) != upgraded_from:
+            try:
+                self.builds.update(
+                    str(active["id"]),
+                    loader_version=prepared.loader_version,
+                    installed_id=prepared.installed_id,
+                )
+                logger.info(
+                    "Сборка %s: Fabric Loader обновлён до %s",
+                    active["id"],
+                    prepared.loader_version,
+                )
+            except Exception:
+                logger.warning("Не удалось сохранить обновлённый Fabric Loader", exc_info=True)
         java = self.service.ensure_java(
             prepared.mc_version or prepared.installed_id, self.reporter
         )
@@ -4379,6 +4398,10 @@ class NovaBridge:
             pack_loader, loader_version, mc_version = modpack_catalog.loader_from_dependencies(
                 index.get("dependencies") or {}
             )
+            if pack_loader == "fabric" and mc_version:
+                # Packs pin the loader they were authored with; Fabric keeps
+                # shipping builds for 1.21.1 and fresh mods need them.
+                loader_version = modpack_catalog.latest_stable_fabric_loader(mc_version) or loader_version
             if not mc_version:
                 return self._fail("В сборке не указана версия Minecraft.")
             if pack_loader not in modpack_catalog.SUPPORTED_PACK_LOADERS:

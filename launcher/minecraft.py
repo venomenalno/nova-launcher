@@ -9,6 +9,7 @@ helpers instead of duplicating ``os.name == "nt"`` branches.
 
 from __future__ import annotations
 
+import io
 import logging
 import os
 import platform
@@ -180,3 +181,67 @@ def open_url(url: str) -> None:
 
 def home_dir() -> Path:
     return Path(os.path.expanduser("~"))
+
+
+# ------------------------------------------------------- mod java requirements
+
+def _java_major_from_meta(meta: object) -> int:
+    import re
+
+    depends = meta.get("depends") if isinstance(meta, dict) else None
+    if not isinstance(depends, dict):
+        return 0
+    entry = depends.get("java")
+    values = entry if isinstance(entry, list) else [entry]
+    required = 0
+    for value in values:
+        match = re.search(r">=\s*(\d+)", str(value or ""))
+        if match:
+            required = max(required, int(match.group(1)))
+    return required
+
+
+def java_major_required_by_mods(mods_dir: Path | str) -> int:
+    """Highest Java feature version requested by Fabric mods in a mods folder.
+
+    Optimizers such as c2me declare ``"java": ">=22"`` in fabric.mod.json —
+    sometimes only in a jar nested under META-INF/jars.  Starting them on the
+    stock Java 21 runtime aborts with "Incompatible mods found".
+    """
+    import json
+    import zipfile
+
+    required = 0
+    try:
+        jars = sorted(Path(mods_dir).glob("*.jar"))
+    except OSError:
+        return 0
+    for jar in jars:
+        try:
+            with zipfile.ZipFile(jar) as archive:
+                candidates = ["fabric.mod.json"]
+                candidates += [name for name in archive.namelist() if name.startswith("META-INF/jars/") and name.endswith(".jar")]
+                for name in candidates:
+                    if name == "fabric.mod.json":
+                        try:
+                            raw = archive.read(name)
+                        except KeyError:
+                            continue
+                        try:
+                            required = max(required, _java_major_from_meta(json.loads(raw.decode("utf-8", "replace"))))
+                        except ValueError:
+                            continue
+                    else:
+                        try:
+                            nested = archive.read(name)
+                        except KeyError:
+                            continue
+                        try:
+                            with zipfile.ZipFile(io.BytesIO(nested)) as inner:
+                                meta = json.loads(inner.read("fabric.mod.json").decode("utf-8", "replace"))
+                        except (KeyError, ValueError, zipfile.BadZipFile):
+                            continue
+                        required = max(required, _java_major_from_meta(meta))
+        except (OSError, zipfile.BadZipFile):
+            continue
+    return required

@@ -1065,7 +1065,7 @@
                     <div class="help-item"><strong>Сменить версию</strong><span>Кнопка «Сменить версию» в нижней панели или вкладка «Версии» слева.</span></div>
                     <div class="help-item"><strong>Друзья и сервер</strong><span>Раздел «Друзья» синхронизирует статус и чат, «Сервер» поднимает свою комнату с кодом подключения.</span></div>
                     <div class="help-item"><strong>Если что-то не запускается</strong><span>Откройте «Настройки» → «Обслуживание» → «Открыть логи» и проверьте папку игры.</span></div>
-                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.3')} · портативный режим · данные хранятся рядом с .exe.</span></div>
+                    <div class="help-item"><strong>Версия</strong><span>NOVA Launcher v${escapeHtml((state.system && state.system.app_version) || '1.2.4')} · портативный режим · данные хранятся рядом с .exe.</span></div>
                 </div>
                 <p class="help-footnote">NOVA Launcher — независимый лаунчер, не связанный с Mojang Studios или Microsoft. Minecraft является товарным знаком Mojang Synergies AB.</p>`,
             footer: '<button class="btn btn-primary" type="button" id="btn-help-close">Понятно</button>',
@@ -1725,7 +1725,7 @@
     }
     function renderSidebar() {
         const versionNode = $('#app-version');
-        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.3'} · портативный режим`;
+        if (versionNode) versionNode.textContent = `v${(state.system && state.system.app_version) || '1.2.4'} · портативный режим`;
     }
 
     function renderHome() {

@@ -185,7 +185,7 @@ class FriendsService:
     """
 
     RPC_TIMEOUT = (6, 12)
-    USER_AGENT = "NovaLauncher/1.2.3 (Windows; friends sync)"
+    USER_AGENT = "NovaLauncher/1.2.4 (Windows; friends sync)"
     # A single hiccup must not flash the red "no connection" banner.
     NET_WARN_AFTER = 4
 

@@ -17,12 +17,18 @@ from typing import Any, Callable
 import minecraft_launcher_lib as mll
 from minecraft_launcher_lib import install, mod_loader, runtime, utils
 
+import requests
+
 from . import optifine
+from . import mods as modpack_catalog
 from .minecraft import (
     IS_WINDOWS,
     chmod_runtime_tree,
     creation_flags,
+    current_platform,
     find_system_java,
+    java_major_required_by_mods,
+    machine_arch,
     open_path,
 )
 from .config import (
@@ -47,6 +53,11 @@ logger = logging.getLogger("nova.service")
 # Forge + OptiFine / Fabric + OptiFine install the base loader and keep the
 # OptiFine side as helper mods inside the build (downloaded by the bridge).
 COMBINED_BASE = {"forgeoptifine": "forge", "fabricoptifine": "fabric"}
+
+# Adoptium ships portable JREs; they cover mods that demand Java 22+ while
+# Mojang's own runtime catalogue stops at Java 21.
+TEMURIN_BINARY_API = "https://api.adoptium.net/v3/binary/latest/{major}/ga/{os_name}/{arch}/jre/hotspot/normal/eclipse"
+TEMURIN_MINIMUM_MAJOR = 22
 
 
 class ServiceError(Exception):
@@ -517,7 +528,82 @@ class LauncherService:
                 return JavaRuntime(component, path)
         return None
 
-    def ensure_java(self, minecraft_version: str, reporter: ProgressReporter) -> str:
+    def mods_java_major(self) -> int:
+        """Highest Java feature version required by the active build's mods."""
+        try:
+            return java_major_required_by_mods(self.game_dir / "mods")
+        except Exception:
+            logger.debug("Не удалось прочитать требования модов к Java", exc_info=True)
+            return 0
+
+    def _temurin_root(self, major: int) -> Path:
+        return self.game_dir / "runtime" / f"java-runtime-temurin-{major}"
+
+    def temurin_java_path(self, major: int) -> str | None:
+        root = self._temurin_root(major)
+        if not root.is_dir():
+            return None
+        for name in ("javaw.exe", "java.exe", "java"):
+            for candidate in list(root.glob(f"*/bin/{name}")) + list(root.glob(f"bin/{name}")) + list(root.glob(f"*/Contents/Home/bin/{name}")):
+                if candidate.is_file():
+                    return str(candidate)
+        return None
+
+    def ensure_temurin_java(self, major: int, reporter: ProgressReporter) -> str:
+        """Portable Temurin JRE for mods that require Java 22 or newer."""
+        existing = self.temurin_java_path(major)
+        if existing:
+            logger.info("Java %s уже установлена: %s", major, existing)
+            return existing
+        platform_key = current_platform()
+        os_name = {"windows": "windows", "macos": "mac", "linux": "linux"}.get(platform_key, "linux")
+        arch = {"x86_64": "x64", "aarch64": "aarch64"}.get(machine_arch(), "x64")
+        url = TEMURIN_BINARY_API.format(major=major, os_name=os_name, arch=arch)
+        root = self._temurin_root(major)
+        reporter.set_status(f"Java {major}: скачивание…")
+        logger.info("Скачивание Temurin JRE %s: %s", major, url)
+        TEMP_DIR.mkdir(parents=True, exist_ok=True)
+        archive = TEMP_DIR / f"temurin-{major}.zip"
+        try:
+            with requests.get(url, stream=True, timeout=(10, 180), headers={"User-Agent": APP_NAME}) as response:
+                response.raise_for_status()
+                with open(archive, "wb") as handle:
+                    for chunk in response.iter_content(1 << 16):
+                        handle.write(chunk)
+            reporter.set_status(f"Java {major}: распаковка…")
+            import zipfile
+
+            staging = root.parent / f"{root.name}-unpack"
+            shutil.rmtree(staging, ignore_errors=True)
+            staging.mkdir(parents=True, exist_ok=True)
+            with zipfile.ZipFile(archive) as bundle:
+                bundle.extractall(staging)
+            shutil.rmtree(root, ignore_errors=True)
+            staging.rename(root)
+            if not IS_WINDOWS:
+                chmod_runtime_tree(root)
+            found = self.temurin_java_path(major)
+            if found:
+                logger.info("Java %s установлена: %s", major, found)
+                return found
+            raise ServiceError(f"В архиве Java {major} не найден исполняемый файл.")
+        finally:
+            archive.unlink(missing_ok=True)
+
+    def ensure_java(self, minecraft_version: str, reporter: ProgressReporter, required_major: int | None = None) -> str:
+        if required_major is None:
+            required_major = self.mods_java_major()
+        if int(required_major or 0) >= TEMURIN_MINIMUM_MAJOR:
+            try:
+                return self.ensure_temurin_java(int(required_major), reporter)
+            except DownloadCancelled:
+                raise
+            except Exception as exc:
+                logger.warning(
+                    "Java %s установить не удалось (%s) — пробую штатный рантайм",
+                    required_major,
+                    exc,
+                )
         component = self.runtime_component(minecraft_version)
         existing = runtime.get_executable_path(component, self.game_dir)
         if existing and Path(existing).is_file():
@@ -647,6 +733,8 @@ class LauncherService:
         if not self.is_installed(minecraft_version):
             self.install_vanilla(minecraft_version, reporter)
 
+        if loader == "fabric" and not loader_version:
+            loader_version = modpack_catalog.latest_stable_fabric_loader(minecraft_version) or None
         java = self.ensure_java(minecraft_version, reporter)
         reporter.set_status(f"{ml.get_name()} {loader_version or ''}: установка…".strip())
         logger.info(
@@ -668,6 +756,32 @@ class LauncherService:
             raise
         logger.info("Установлено: %s", installed_id)
         return installed_id
+
+    def upgrade_fabric_loader(self, profile: InstalledProfile, reporter: ProgressReporter) -> InstalledProfile:
+        """Bring an already installed Fabric build up to the newest stable loader."""
+        if COMBINED_BASE.get(profile.loader, profile.loader) != "fabric":
+            return profile
+        base = profile.mc_version or profile.base_version
+        if not base:
+            return profile
+        latest = modpack_catalog.latest_stable_fabric_loader(base)
+        if not modpack_catalog.fabric_loader_outdated(profile.loader_version, latest):
+            return profile
+        logger.info(
+            "Fabric Loader для Minecraft %s: %s → %s",
+            base,
+            profile.loader_version or "(неизвестно)",
+            latest,
+        )
+        reporter.set_status(f"Fabric Loader {latest}: обновление…")
+        try:
+            installed_id = self.install_loader("fabric", base, latest, reporter)
+        except DownloadCancelled:
+            raise
+        except Exception:
+            logger.warning("Не удалось обновить Fabric Loader до %s", latest, exc_info=True)
+            return profile
+        return self.profile_from_installed(installed_id, fallback_base=base)
 
     def prepare_profile(self, profile: InstalledProfile, reporter: ProgressReporter) -> InstalledProfile:
         base = profile.mc_version or profile.base_version or profile.installed_id
@@ -699,6 +813,7 @@ class LauncherService:
             else:
                 raise ServiceError("Не выбрана версия Minecraft.")
 
+        profile = self.upgrade_fabric_loader(profile, reporter)
         reporter.set_status("Проверка Java…")
         self.ensure_java(base or profile.installed_id, reporter)
         return profile
